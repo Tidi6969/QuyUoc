@@ -1,7 +1,7 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.15  
+**Phiên bản:** 1.16  
 **Ngày cập nhật:** 29/11/2026  
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
@@ -34,7 +34,7 @@ Plan là một phần của STD-20, được quản lý trực tiếp tại đâ
 | 07 | Chống lùi đồng hồ (SEC-07) | Bảo vệ thời hạn License offline, phát hiện lùi thời gian và xử lý hợp lệ | **Tạm dừng phát triển** theo quyết định chủ dự án 26/11/2026; chưa triển khai code |
 | 08 | Cải tiến xác thực máy — Machine Identity V2 (LIC-02) | SMBIOS UUID + System Serial Number + Mainboard Serial Number; tối thiểu 2 giá trị hợp lệ khớp với License đã ký | Đã triển khai từ V60/V61, kế thừa V68; chủ dự án xác nhận OK ngày 28/11/2026 (UserReportedWorking=YES). Log từng ca Windows/CAD còn thiếu: NotVerified |
 | 09 | Feature-Bound Execution (DCAD-FBE) — chống bỏ qua Gate | Ràng buộc Feature với thành phần thiết yếu của nghiệp vụ, không chỉ ALLOW/DENY; nghiên cứu độc lập, kiểm soát tác động, duyệt từng bước | **Tạm dừng tại 09.3** theo chủ dự án 28/11/2026; 09.1–09.2 đã duyệt hướng nghiên cứu, chưa duyệt thiết kế 09.3, chưa code/tích hợp |
-| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V13 Windows Build/Test 15/15; V16 nguồn hợp nhất V14–V16 đã bàn giao kiểm thử; Windows V16 và native protection NotVerified; V17 chưa mở |
+| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V16 Windows Build/Test 18/18 PASS; V77 source sửa metadata LicenseFormats; tích hợp native/V17 chưa nghiệm thu |
 
 ```text
 V55 — giữ nguyên 01–05
@@ -403,6 +403,13 @@ Bước 10.1–10.7 là các mốc quản lý tổng hợp, không thay lộ tr�
 - V15: QA SampleBenchmark trên fixture công khai cũ (150000 phép so sánh mỗi cấu hình), ArtifactEvidence chỉ đọc file trước/sau được phép, kiểm cấu trúc PE, hash/kích thước và hash cuối. Không nạp/chạy file được đối chiếu, không ký hay biến đổi PE; ARX label chỉ là PE DLL, không chứng minh ObjectARX. Hash không phải xác thực publisher; filesystem race/ACL/reparse thực tế chưa xác minh.
 - V16: đọc đúng TidiDcad-System-V76.zip SHA-256 `5ac3472a34fd84a674bd46e6cf052f2b3effb1dda3d533c69b793976142513c2`, CRC PASS; source Gate 6 exports, ABI2, MachinePolicy2, AddinPolicy1; portable VerifyContract nguyên bản compile/run PASS Linux header-only. ZIP V76 không chứa Gate DLL hoặc ARX thực tế; không có Windows/CAD runtime tại host kiểm thử. Hồ sơ Assessment-V16.md có ma trận Gate/ARX/License/chữ ký/hiệu suất/bảo mật chưa nghiệm thu. Tồn đọng LicenseFormats V4/V5 giữ nguyên.
 - GCC Release và Clang ASan/UBSan regression-only Linux 12/12 mỗi cấu hình; ArtifactEvidence synthetic 14/14 mỗi cấu hình; audit 8 cặp/16 log và 2 negative/restoration cases PASS; resolver 8/8. Audit lịch sử V13 đưa vào CTest. Windows V16 dự kiến 18 CTest, NotVerified; LIEF/Zydis/CNG đầy đủ, CAD, Authenticode thật, bảo vệ IP và production NotVerified. Không thêm dependencies hoặc binary publish, giữ Source/Samples và TidiDcad V76. Hồ sơ AI-14–18 trong ZIP. Chưa đạt 10.3.5; chưa mở V17 hoặc 10.4–10.7, cần thành phẩm thật, nghiệm thu và chủ dự án xác nhận. Không thay đổi Gate/License, INT-06, Authenticode, Windows/CAD security. Cảnh báo upstream/RemoteException còn mở.
+
+**Cập nhật tiến độ V1.16 — 29/11/2026:** Chủ dự án xác nhận yêu cầu cập nhật hệ thống V76 lên V77, sửa lỗi khai báo LicenseFormats và đồng bộ tiến độ. Quyết định này cấp quyền sửa nguồn nhưng không thay bằng chứng nghiệm thu 10.3.5.
+
+- Lab V16 ZIP SHA-256 `056b077817a50c984a0703de2b920d3992de86bec9e8bc85d0eb4b3cdc3e660d`. Đã đọc log Build_All(20261128-182635).log SHA-256 `8c132c2857cba109df4c4a8337a2545d2248028c5b3842b7d328e2e6c6764bbc`, Test_All(10).log SHA-256 `414622b0af97f3f995be5728b1874307c121c505ab11e2f8d72ec7293fe0a581`. Cùng Run-1af0b3167a7a48038d2ee933421e3758, mỗi lượt 18/18 PASS exit 0, publish và đối chiếu binary PASS. HistoricalEvidence 8 cặp/16 log, benchmark 50000 lượt/mode (150000 tổng/lượt QA), ArtifactEvidence DLL read-only PASS. Baseline Lab Windows chuyển sang V16; không chứng minh bảo vệ mã máy, trust production hoặc Gate/ARX thật.
+- TidiDcad-System-V77.zip source for testing SHA-256 `181ac0f408bb03af59dc33eb6cd58fa9d73b6e00de126167f121d032d93ac370`, CRC/manifest 357/357. Baseline V76 SHA-256 `5ac3472a34fd84a674bd46e6cf052f2b3effb1dda3d533c69b793976142513c2`, 346/346 manifest PASS. Sửa IntegrationModel.h khai báo Security.LicenseFormats thành DCAD-LIC-V4/V5 thay V2/V3 và Inspector Userdata/BuildInfo.txt thành V4,V5; đồng bộ nhãn hệ thống/Setup/Integration và SystemVersion của TidiDcad thành V77. Không thay runtime License, Gate, API, policy, khóa, chữ ký, database, INT-06 hoặc build/publish logic. 11 file hiện hữu thay đổi; giữ lịch sử và module version riêng.
+- AI-14–18: tái hiện lỗi metadata trên V76 với assertion mới (exit99); GCC/Clang portable Integration QA 66/66 mỗi bộ trên nguồn cuối, JSON export parse độc lập V4/V5, IntegrationVersion 1.2 và ABI2. Tạo lại Setup.exe bằng native pack helper, clang-cl/lld-link cross-build PE x64 GUI; đối chiếu 267/267 payload, script và bốn embedded arrays PASS. Windows MSVC/Setup GUI, xuất ZIP và ký thật, rollback, Gate/CAD runtime V77 NotVerified. Hồ sơ diff, QA, log V16 và SHA manifest trong ZIP.
+- V77 chỉ hoàn tất sửa metadata/version trong phạm vi khả thi. Chủ dự án đã yêu cầu V17, nhưng phần tích hợp bảo vệ native vẫn bị chặn bởi 10.3.5: chưa chọn/kiểm chứng protector thực tế và chưa có thành phẩm được bảo vệ với bằng chứng Gate/ARX. Không triển khai 10.4–10.7, không thay luồng ký, không phát hành production; V76 vẫn là baseline hệ thống đã hoạt động ổn định. Giữ 07/09/System Check tạm dừng. Cảnh báo upstream/RemoteException còn mở.
 
 ## 2. Cấu trúc bàn giao bắt buộc
 
