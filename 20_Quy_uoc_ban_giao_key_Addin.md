@@ -1,7 +1,7 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.14  
+**Phiên bản:** 1.15  
 **Ngày cập nhật:** 29/11/2026  
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
@@ -34,7 +34,7 @@ Plan là một phần của STD-20, được quản lý trực tiếp tại đâ
 | 07 | Chống lùi đồng hồ (SEC-07) | Bảo vệ thời hạn License offline, phát hiện lùi thời gian và xử lý hợp lệ | **Tạm dừng phát triển** theo quyết định chủ dự án 26/11/2026; chưa triển khai code |
 | 08 | Cải tiến xác thực máy — Machine Identity V2 (LIC-02) | SMBIOS UUID + System Serial Number + Mainboard Serial Number; tối thiểu 2 giá trị hợp lệ khớp với License đã ký | Đã triển khai từ V60/V61, kế thừa V68; chủ dự án xác nhận OK ngày 28/11/2026 (UserReportedWorking=YES). Log từng ca Windows/CAD còn thiếu: NotVerified |
 | 09 | Feature-Bound Execution (DCAD-FBE) — chống bỏ qua Gate | Ràng buộc Feature với thành phần thiết yếu của nghiệp vụ, không chỉ ALLOW/DENY; nghiên cứu độc lập, kiểm soát tác động, duyệt từng bước | **Tạm dừng tại 09.3** theo chủ dự án 28/11/2026; 09.1–09.2 đã duyệt hướng nghiên cứu, chưa duyệt thiết kế 09.3, chưa code/tích hợp |
-| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V13 Windows Build/Test 15/15; AuditEvidence Windows NotVerified; V14–V16 phát triển song song, V17 chờ xác nhận; native protection và production NotVerified |
+| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V13 Windows Build/Test 15/15; V16 nguồn hợp nhất V14–V16 đã bàn giao kiểm thử; Windows V16 và native protection NotVerified; V17 chưa mở |
 
 ```text
 V55 — giữ nguyên 01–05
@@ -396,6 +396,13 @@ Bước 10.1–10.7 là các mốc quản lý tổng hợp, không thay lộ tr�
 - Kế hoạch gộp: V14 thẩm định giải pháp, kiến trúc, phạm vi và tiêu chí; V15 chuẩn bị/kiểm chứng giải pháp trên EXE/DLL/ARX mẫu, tương thích, chữ ký, hiệu suất và đánh giá bảo mật; V16 chuẩn bị/kiểm thử độc lập Gate và Add-in thực tế được phép, tổng hợp chứng cứ 10.3. Cả ba là các nhánh công việc cùng đợt từ baseline V13, dùng chung hợp đồng và ma trận QA, hợp nhất kết quả trong một đợt bàn giao. Công việc có phụ thuộc kỹ thuật chỉ thực thi khi đầu vào tương ứng đã có và phù hợp; không cần chờ một lần bàn giao riêng cho từng nhánh. Không biến lịch song song thành PASS khi chưa có chứng cứ.
 - V17 là mốc sau xác nhận: chỉ khi V14–V16 đủ chứng cứ, không có FAIL bắt buộc, hoàn tất nghiệm thu độc lập 10.3 và chủ dự án xác nhận rõ ràng mới mở bước tích hợp vào hệ thống (TidiDcad V77 dự kiến, không tự tăng phiên bản). Trước đó giữ nguyên V76, Gate/License, INT-06, Authenticode, Windows/CAD security, yêu cầu offline, tồn đọng LicenseFormats V4/V5, 07/09/System Check. Không coi việc cập nhật Plan là phê duyệt production hoặc thay đổi điều kiện nghiệm thu.
 - STD-18 V1.2 giữ nguyên: AI-14 khảo sát và xác định phụ thuộc; AI-15 review riêng sau thay đổi; AI-16 ma trận hợp lệ/sai/biên/gián đoạn/hồi quy; AI-17 kiểm thử lại trên nguồn hợp nhất cuối; AI-18 bàn giao với bằng chứng từng host, NotVerified và giới hạn. Chưa chọn giải pháp bảo vệ native production, chưa có thành phẩm native được bảo vệ, chưa nghiệm thu 10.3.5 hoặc mở 10.4–10.7. Cập nhật này chỉ ghi tiến độ và phương thức tổ chức triển khai, chưa tạo mã V14–V17.
+
+**Cập nhật tiến độ V1.15 — 29/11/2026:** Chủ dự án duyệt triển khai đồng thời V14–V16, chỉ V17 sau xác nhận. Bàn giao một ZIP nguồn V16, không phát hành production. SHA-256 `056b077817a50c984a0703de2b920d3992de86bec9e8bc85d0eb4b3cdc3e660d`, CRC/manifest 126/126 PASS. Baseline Windows Build/Test V13 giữ nguyên.
+
+- V14: Assessment-V14.md đối chiếu hướng bảo vệ IP, tài liệu nhà cung cấp và yêu cầu offline; chưa chọn/kiểm thử công nghệ bảo vệ native production, ngưỡng hiệu năng chưa duyệt.
+- V15: QA SampleBenchmark trên fixture công khai cũ (150000 phép so sánh mỗi cấu hình), ArtifactEvidence chỉ đọc file trước/sau được phép, kiểm cấu trúc PE, hash/kích thước và hash cuối. Không nạp/chạy file được đối chiếu, không ký hay biến đổi PE; ARX label chỉ là PE DLL, không chứng minh ObjectARX. Hash không phải xác thực publisher; filesystem race/ACL/reparse thực tế chưa xác minh.
+- V16: đọc đúng TidiDcad-System-V76.zip SHA-256 `5ac3472a34fd84a674bd46e6cf052f2b3effb1dda3d533c69b793976142513c2`, CRC PASS; source Gate 6 exports, ABI2, MachinePolicy2, AddinPolicy1; portable VerifyContract nguyên bản compile/run PASS Linux header-only. ZIP V76 không chứa Gate DLL hoặc ARX thực tế; không có Windows/CAD runtime tại host kiểm thử. Hồ sơ Assessment-V16.md có ma trận Gate/ARX/License/chữ ký/hiệu suất/bảo mật chưa nghiệm thu. Tồn đọng LicenseFormats V4/V5 giữ nguyên.
+- GCC Release và Clang ASan/UBSan regression-only Linux 12/12 mỗi cấu hình; ArtifactEvidence synthetic 14/14 mỗi cấu hình; audit 8 cặp/16 log và 2 negative/restoration cases PASS; resolver 8/8. Audit lịch sử V13 đưa vào CTest. Windows V16 dự kiến 18 CTest, NotVerified; LIEF/Zydis/CNG đầy đủ, CAD, Authenticode thật, bảo vệ IP và production NotVerified. Không thêm dependencies hoặc binary publish, giữ Source/Samples và TidiDcad V76. Hồ sơ AI-14–18 trong ZIP. Chưa đạt 10.3.5; chưa mở V17 hoặc 10.4–10.7, cần thành phẩm thật, nghiệm thu và chủ dự án xác nhận. Không thay đổi Gate/License, INT-06, Authenticode, Windows/CAD security. Cảnh báo upstream/RemoteException còn mở.
 
 ## 2. Cấu trúc bàn giao bắt buộc
 
