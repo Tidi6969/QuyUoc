@@ -1,7 +1,7 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.16  
+**Phiên bản:** 1.17  
 **Ngày cập nhật:** 29/11/2026  
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
@@ -34,7 +34,7 @@ Plan là một phần của STD-20, được quản lý trực tiếp tại đâ
 | 07 | Chống lùi đồng hồ (SEC-07) | Bảo vệ thời hạn License offline, phát hiện lùi thời gian và xử lý hợp lệ | **Tạm dừng phát triển** theo quyết định chủ dự án 26/11/2026; chưa triển khai code |
 | 08 | Cải tiến xác thực máy — Machine Identity V2 (LIC-02) | SMBIOS UUID + System Serial Number + Mainboard Serial Number; tối thiểu 2 giá trị hợp lệ khớp với License đã ký | Đã triển khai từ V60/V61, kế thừa V68; chủ dự án xác nhận OK ngày 28/11/2026 (UserReportedWorking=YES). Log từng ca Windows/CAD còn thiếu: NotVerified |
 | 09 | Feature-Bound Execution (DCAD-FBE) — chống bỏ qua Gate | Ràng buộc Feature với thành phần thiết yếu của nghiệp vụ, không chỉ ALLOW/DENY; nghiên cứu độc lập, kiểm soát tác động, duyệt từng bước | **Tạm dừng tại 09.3** theo chủ dự án 28/11/2026; 09.1–09.2 đã duyệt hướng nghiên cứu, chưa duyệt thiết kế 09.3, chưa code/tích hợp |
-| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V16 Windows Build/Test 18/18 PASS; V77 source sửa metadata LicenseFormats; tích hợp native/V17 chưa nghiệm thu |
+| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V16 Windows 18/18 PASS; Lab V17 nguồn QA thành phẩm thực tế, chưa hoàn chỉnh protector; V78 chờ nghiệm thu |
 
 ```text
 V55 — giữ nguyên 01–05
@@ -410,6 +410,13 @@ Bước 10.1–10.7 là các mốc quản lý tổng hợp, không thay lộ tr�
 - TidiDcad-System-V77.zip source for testing SHA-256 `181ac0f408bb03af59dc33eb6cd58fa9d73b6e00de126167f121d032d93ac370`, CRC/manifest 357/357. Baseline V76 SHA-256 `5ac3472a34fd84a674bd46e6cf052f2b3effb1dda3d533c69b793976142513c2`, 346/346 manifest PASS. Sửa IntegrationModel.h khai báo Security.LicenseFormats thành DCAD-LIC-V4/V5 thay V2/V3 và Inspector Userdata/BuildInfo.txt thành V4,V5; đồng bộ nhãn hệ thống/Setup/Integration và SystemVersion của TidiDcad thành V77. Không thay runtime License, Gate, API, policy, khóa, chữ ký, database, INT-06 hoặc build/publish logic. 11 file hiện hữu thay đổi; giữ lịch sử và module version riêng.
 - AI-14–18: tái hiện lỗi metadata trên V76 với assertion mới (exit99); GCC/Clang portable Integration QA 66/66 mỗi bộ trên nguồn cuối, JSON export parse độc lập V4/V5, IntegrationVersion 1.2 và ABI2. Tạo lại Setup.exe bằng native pack helper, clang-cl/lld-link cross-build PE x64 GUI; đối chiếu 267/267 payload, script và bốn embedded arrays PASS. Windows MSVC/Setup GUI, xuất ZIP và ký thật, rollback, Gate/CAD runtime V77 NotVerified. Hồ sơ diff, QA, log V16 và SHA manifest trong ZIP.
 - V77 chỉ hoàn tất sửa metadata/version trong phạm vi khả thi. Chủ dự án đã yêu cầu V17, nhưng phần tích hợp bảo vệ native vẫn bị chặn bởi 10.3.5: chưa chọn/kiểm chứng protector thực tế và chưa có thành phẩm được bảo vệ với bằng chứng Gate/ARX. Không triển khai 10.4–10.7, không thay luồng ký, không phát hành production; V76 vẫn là baseline hệ thống đã hoạt động ổn định. Giữ 07/09/System Check tạm dừng. Cảnh báo upstream/RemoteException còn mở.
+
+**Cập nhật tiến độ V1.17 — 29/11/2026:** Chủ dự án duyệt rút lộ trình còn hai đợt: Lab V17 độc lập (từ V16), sau nghiệm thu và xác nhận mới tích hợp TidiDcad V78 (từ V77). Thay cách gọi V17 tích hợp trong lịch sử bằng lộ trình này; không thay cổng 10.3.5.
+
+- V77 chủ dự án báo hoạt động OK; chưa có log runtime mới, không coi là nghiệm thu chống dịch ngược. V16 Windows baseline 18/18 giữ nguyên.
+- Lab V17 source candidate SHA-256 `5e46cca4a75046b9d219846e0c95363cdb0f9d19735547772569a93c635c4d03`, CRC/manifest 136/136 PASS. Bổ sung QA/CheckRealArtifacts.ps1 chỉ đọc hai bộ Gate/.release/ARX đã ký tại hai thư mục DProgram QA độc lập; dùng đúng PortableSecurity.ps1 V77 có hash pin và verifier đã build/trust hiện hành. Gọi Test-SecGate, Test-AddinSignedFile, ArtifactEvidence và đối chiếu hash cuối. Không ký, không tạo/đọc PFX, không nạp/chạy ứng viên, không bảo vệ/biến đổi PE; không cấp quyền phát hành. Windows PowerShell script và thực thi verifier trên thành phẩm thật NotVerified.
+- GCC Release và Clang ASan/UBSan Linux regression-only 12/12 mỗi lượt, structural fixture 14/14 mỗi lượt, audit 9 cặp/18 log và ca sửa/phục hồi PASS, resolver 8/8. Không đổi Source/Samples, Dependencies, danh sách CTest/publish. V17 Windows kỳ vọng 18/18, NotVerified. Báo cáo AI-14–18 và hướng dẫn RealQA-V17.md trong ZIP.
+- Chưa có giải pháp bảo vệ native được nghiệm thu hoặc thành phẩm được bảo vệ; V17 chỉ bàn giao phần kiểm chứng khả thi, không phải protector hoàn chỉnh. Cần thành phẩm thật và đánh giá bảo vệ IP, Gate/CAD runtime, hiệu suất, tương thích. 10.3.5 chưa đạt; V78 và 10.4–10.7 chưa mở. V77 giữ nguyên, không thay Gate/License, INT-06, ký, yêu cầu offline và bảo mật Windows/CAD. STD-18 V1.2 giữ nguyên.
 
 ## 2. Cấu trúc bàn giao bắt buộc
 
