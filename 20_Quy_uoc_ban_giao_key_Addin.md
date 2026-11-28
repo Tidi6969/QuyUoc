@@ -1,7 +1,7 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.17  
+**Phiên bản:** 1.18  
 **Ngày cập nhật:** 29/11/2026  
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
@@ -34,7 +34,7 @@ Plan là một phần của STD-20, được quản lý trực tiếp tại đâ
 | 07 | Chống lùi đồng hồ (SEC-07) | Bảo vệ thời hạn License offline, phát hiện lùi thời gian và xử lý hợp lệ | **Tạm dừng phát triển** theo quyết định chủ dự án 26/11/2026; chưa triển khai code |
 | 08 | Cải tiến xác thực máy — Machine Identity V2 (LIC-02) | SMBIOS UUID + System Serial Number + Mainboard Serial Number; tối thiểu 2 giá trị hợp lệ khớp với License đã ký | Đã triển khai từ V60/V61, kế thừa V68; chủ dự án xác nhận OK ngày 28/11/2026 (UserReportedWorking=YES). Log từng ca Windows/CAD còn thiếu: NotVerified |
 | 09 | Feature-Bound Execution (DCAD-FBE) — chống bỏ qua Gate | Ràng buộc Feature với thành phần thiết yếu của nghiệp vụ, không chỉ ALLOW/DENY; nghiên cứu độc lập, kiểm soát tác động, duyệt từng bước | **Tạm dừng tại 09.3** theo chủ dự án 28/11/2026; 09.1–09.2 đã duyệt hướng nghiên cứu, chưa duyệt thiết kế 09.3, chưa code/tích hợp |
-| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V16 Windows 18/18 PASS; Lab V17 nguồn QA thành phẩm thực tế, chưa hoàn chỉnh protector; V78 chờ nghiệm thu |
+| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký (baseline hiện tại V77); chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V20 Windows 20/20 và RealQA thành phẩm đối chứng PASS; bảo vệ native chưa nghiệm thu; V78 chờ nghiệm thu |
 
 ```text
 V55 — giữ nguyên 01–05
@@ -327,11 +327,11 @@ Chủ dự án yêu cầu bổ sung tiến trình vào Plan chính thức và l�
 | Bước | Công việc / cổng nghiệm thu | Tiến độ |
 |---|---|---|
 | 10.1 | Tiếp nhận Handover, xác định baseline và đối chiếu V70/V74 | Đã kiểm tra CRC, manifest, đối chiếu payload; chủ dự án xác nhận V74 OK; khảo sát tĩnh, chưa nghiệm thu runtime |
-| 10.2 | Hoàn thiện hồ sơ kiểm thử Lab, thẩm định thiết kế và phạm vi độc lập theo STD-20.1 | Lab V13 Windows Build/Test 15/15; hồ sơ tổng hợp V13; tiếp tục hoàn thiện đặc tả và thẩm định trong V14–V16 đồng thời |
-| 10.3 | Đánh giá khả năng đáp ứng mục tiêu bảo vệ sở hữu trí tuệ và tương thích trên mẫu được phép; nghiệm thu độc lập công cụ trước tích hợp | 10.3.2: chủ dự án báo PE-QA-V1 thành công, log chi tiết chưa đối chiếu. 10.3.3/10.3.4: Lab V13 mẫu PASS Windows; V14–V16 phát triển song song; 10.3.5 chưa đạt |
+| 10.2 | Hoàn thiện hồ sơ kiểm thử Lab, thẩm định thiết kế và phạm vi độc lập theo STD-20.1 | Lab V20 Windows Build/Test 20/20; RealQA native PASS đối chứng; giữ hồ sơ V13–V19 |
+| 10.3 | Đánh giá khả năng đáp ứng mục tiêu bảo vệ sở hữu trí tuệ và tương thích trên mẫu được phép; nghiệm thu độc lập công cụ trước tích hợp | 10.3.2: chủ dự án báo PE-QA-V1 thành công, log chi tiết chưa đối chiếu. 10.3.3/10.3.4: Lab V20 mẫu và RealQA chữ ký/tính toàn vẹn thành phẩm đối chứng PASS Windows; 10.3.5 chưa đạt |
 | 10.4 | Khi đủ điều kiện và được duyệt, tích hợp chức năng bảo vệ/ ký Gate vào tab Quản lý tài khoản và khóa phát hành; rà cả luồng Build tự động | Chưa triển khai; giữ cơ chế SEC06 hiện hành |
 | 10.5 | Khi đủ điều kiện và được duyệt, tích hợp chức năng bảo vệ/ ký Add-in vào tab Ký duyệt công cụ | Chưa triển khai; giữ Authenticode và Feature |
-| 10.6 | Nghiệm thu riêng và kết hợp Gate/Add-in, hồi quy baseline V76, tính toàn vẹn, tương thích và hiệu năng; đánh giá độc lập | NotVerified; kiểm thử đúng thành phẩm và đúng host đã duyệt, không thay điều kiện PASS/DENY |
+| 10.6 | Nghiệm thu riêng và kết hợp Gate/Add-in, hồi quy baseline V77, tính toàn vẹn, tương thích và hiệu năng; đánh giá độc lập | NotVerified; kiểm thử đúng thành phẩm và đúng host đã duyệt, không thay điều kiện PASS/DENY |
 | 10.7 | Hoàn thiện Setup, Build_setup.cmd, hồ sơ QA và một ZIP hệ thống; chủ dự án duyệt phát hành | Chưa thực hiện; không tăng phiên bản phần mềm trong lần cập nhật tài liệu |
 
 Bước 10.1–10.7 là các mốc quản lý tổng hợp, không thay lộ trình 11 bước nghiên cứu chi tiết của STD-20.1. Tám phạm vi công việc BM01–BM08 được theo dõi trong các mốc này: công cụ, giao diện, Gate, Add-in, Build tự động, QA, lưu trữ/phục hồi và Setup. Chỉ bổ sung thay đổi trực tiếp cần thiết, review ảnh hưởng và nghiệm thu theo STD-18/16 trước bàn giao. Kiểm thử đối chứng A (Gate gốc/Add-in gốc), B (Gate bảo vệ/Add-in gốc), C (Gate gốc/Add-in bảo vệ), D (cả hai bảo vệ); B/C đạt độc lập trước D. Không dùng kết quả Lab hoặc V70 làm PASS cho thành phẩm V74 mới. Tất cả các thay đổi tích hợp còn ở trạng thái NotVerified.
@@ -417,6 +417,14 @@ Bước 10.1–10.7 là các mốc quản lý tổng hợp, không thay lộ tr�
 - Lab V17 source candidate SHA-256 `5e46cca4a75046b9d219846e0c95363cdb0f9d19735547772569a93c635c4d03`, CRC/manifest 136/136 PASS. Bổ sung QA/CheckRealArtifacts.ps1 chỉ đọc hai bộ Gate/.release/ARX đã ký tại hai thư mục DProgram QA độc lập; dùng đúng PortableSecurity.ps1 V77 có hash pin và verifier đã build/trust hiện hành. Gọi Test-SecGate, Test-AddinSignedFile, ArtifactEvidence và đối chiếu hash cuối. Không ký, không tạo/đọc PFX, không nạp/chạy ứng viên, không bảo vệ/biến đổi PE; không cấp quyền phát hành. Windows PowerShell script và thực thi verifier trên thành phẩm thật NotVerified.
 - GCC Release và Clang ASan/UBSan Linux regression-only 12/12 mỗi lượt, structural fixture 14/14 mỗi lượt, audit 9 cặp/18 log và ca sửa/phục hồi PASS, resolver 8/8. Không đổi Source/Samples, Dependencies, danh sách CTest/publish. V17 Windows kỳ vọng 18/18, NotVerified. Báo cáo AI-14–18 và hướng dẫn RealQA-V17.md trong ZIP.
 - Chưa có giải pháp bảo vệ native được nghiệm thu hoặc thành phẩm được bảo vệ; V17 chỉ bàn giao phần kiểm chứng khả thi, không phải protector hoàn chỉnh. Cần thành phẩm thật và đánh giá bảo vệ IP, Gate/CAD runtime, hiệu suất, tương thích. 10.3.5 chưa đạt; V78 và 10.4–10.7 chưa mở. V77 giữ nguyên, không thay Gate/License, INT-06, ký, yêu cầu offline và bảo mật Windows/CAD. STD-18 V1.2 giữ nguyên.
+
+**Cập nhật tiến độ V1.18 — 29/11/2026: Lab V20.**
+
+- Lab V17–V18: vướng AllSigned và không có chứng thư code-signing tại hai kho My của máy thử; chuyển RealQA sang EXE native V19. V19 MSVC build PASS nhưng CTest 19/20 do ca missing_pin, thứ tự kiểm tra file không xác định; V20 tách thứ tự kiểm tra, bổ sung ca thiếu/rỗng và xử lý cảnh báo chuyển kiểu. Không thay chính sách AllSigned để chạy RealQA.
+- Đã đối chiếu trực tiếp ba log V20: Build_All(20261128-195217).log SHA-256 `8517d6ca582f95f512cf1b519fd49cd178703fcb4531d1ddaa3f16b3191481c6`; Test_All(20261128-195217).log SHA-256 `909fff1f5e178bac8117223782cf9edd9c3503aa32b8e288a17db898f5425075`; RealQA-V20.log SHA-256 `65b2ea79afca7b5f7eff1d825c376baeedad0c8a6e3f1ac1f456ba9253048e7c`. Build/Test cùng Run-55812645cdee4827aea241cb3f20befd, mỗi lượt 20/20 PASS exit 0, publish PASS và binary công bố khớp bản kiểm thử. MSVC 19.51.36257.0, VS18 2026 x64, SDK 10.0.26100.0, CMake 4.3.1-msvc1; LIEF 593 hash khớp, Zydis/Zycore pin và clean PASS. Không còn cảnh báo C4244 trong log build V20; cảnh báo CMake upstream/RemoteException, thiếu Doxygen không chặn build.
+- RealQAContract 25/25 mẫu, RealQAInput 9/9 mẫu, gồm missing_pin, missing_pin_header_present, missing_header_pin_present và empty_pin đều PASS. HistoricalEvidence 9 cặp/18 log; benchmark mẫu 50000 lượt/mode (150000 tổng mỗi QA); không suy ra hiệu suất thực tế.
+- RealQA-V20.log: hai cặp Gate DLL/.release và ARX đã ký PASS; ADDIN_SIGNATURE_VERIFIED hai lần; ARTIFACT_EVIDENCE DLL/ARX PASS; Gate 2211328 byte, ARX 1130336 byte, SHA-256 trước/sau trùng nhau; REAL_SIGNED_ARTIFACT_QA=PASS, READ_ONLY=YES. Chủ dự án cung cấp kết quả lệnh exit 0. Đây là ca đối chứng thành phẩm giống nhau, không phải thành phẩm đã bảo vệ. Chưa nghiệm thu ca lỗi trên thành phẩm thật; không suy ra ABI/CAD runtime/hiệu quả bảo vệ. Không công bố định danh khóa/cert hoặc log nguyên bản trong quy ước.
+- Chọn Lab V20 làm baseline kiểm chứng chữ ký/tính toàn vẹn trên Windows; đề xuất dừng mở rộng RealQA không cần thiết. Binary Encryption/Code Virtualization native, 10.3.5 và hiệu năng/đánh giá IP trên thành phẩm bảo vệ thực tế vẫn NotVerified; RELEASE_APPROVED=NO. TidiDcad V77 giữ nguyên; V78 và 10.4–10.7 chưa mở. Không thay Gate/License, INT-06, cơ chế ký hay yêu cầu offline; STD-18 V1.2 giữ nguyên. Cập nhật này chỉ ghi nhận tiến độ, không thay đổi mã nguồn hay phê duyệt phát hành.
 
 ## 2. Cấu trúc bàn giao bắt buộc
 
