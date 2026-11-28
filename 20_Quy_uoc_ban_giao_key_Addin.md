@@ -1,7 +1,7 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.13  
+**Phiên bản:** 1.14  
 **Ngày cập nhật:** 29/11/2026  
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
@@ -34,7 +34,7 @@ Plan là một phần của STD-20, được quản lý trực tiếp tại đâ
 | 07 | Chống lùi đồng hồ (SEC-07) | Bảo vệ thời hạn License offline, phát hiện lùi thời gian và xử lý hợp lệ | **Tạm dừng phát triển** theo quyết định chủ dự án 26/11/2026; chưa triển khai code |
 | 08 | Cải tiến xác thực máy — Machine Identity V2 (LIC-02) | SMBIOS UUID + System Serial Number + Mainboard Serial Number; tối thiểu 2 giá trị hợp lệ khớp với License đã ký | Đã triển khai từ V60/V61, kế thừa V68; chủ dự án xác nhận OK ngày 28/11/2026 (UserReportedWorking=YES). Log từng ca Windows/CAD còn thiếu: NotVerified |
 | 09 | Feature-Bound Execution (DCAD-FBE) — chống bỏ qua Gate | Ràng buộc Feature với thành phần thiết yếu của nghiệp vụ, không chỉ ALLOW/DENY; nghiên cứu độc lập, kiểm soát tác động, duyệt từng bước | **Tạm dừng tại 09.3** theo chủ dự án 28/11/2026; 09.1–09.2 đã duyệt hướng nghiên cứu, chưa duyệt thiết kế 09.3, chưa code/tích hợp |
-| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V12 Windows 15/15 Build/Test; V13 hồ sơ tổng hợp, chưa nghiệm thu native protection; tích hợp và production NotVerified |
+| 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký V76; chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V13 Windows Build/Test 15/15; AuditEvidence Windows NotVerified; V14–V16 phát triển song song, V17 chờ xác nhận; native protection và production NotVerified |
 
 ```text
 V55 — giữ nguyên 01–05
@@ -327,8 +327,8 @@ Chủ dự án yêu cầu bổ sung tiến trình vào Plan chính thức và l�
 | Bước | Công việc / cổng nghiệm thu | Tiến độ |
 |---|---|---|
 | 10.1 | Tiếp nhận Handover, xác định baseline và đối chiếu V70/V74 | Đã kiểm tra CRC, manifest, đối chiếu payload; chủ dự án xác nhận V74 OK; khảo sát tĩnh, chưa nghiệm thu runtime |
-| 10.2 | Hoàn thiện hồ sơ kiểm thử Lab, thẩm định thiết kế và phạm vi độc lập theo STD-20.1 | Lab V12 Windows 15/15; hồ sơ thiết kế V10 và tổng hợp V13; thẩm định production, đặc tả và ngưỡng còn chờ duyệt |
-| 10.3 | Đánh giá khả năng đáp ứng mục tiêu bảo vệ sở hữu trí tuệ và tương thích trên mẫu được phép; nghiệm thu độc lập công cụ trước tích hợp | 10.3.2: chủ dự án báo PE-QA-V1 thành công, log chi tiết chưa đối chiếu. 10.3.3/10.3.4: Lab V12 mẫu PASS Windows; V13 đánh giá khoảng thiếu; 10.3.5 chưa đạt |
+| 10.2 | Hoàn thiện hồ sơ kiểm thử Lab, thẩm định thiết kế và phạm vi độc lập theo STD-20.1 | Lab V13 Windows Build/Test 15/15; hồ sơ tổng hợp V13; tiếp tục hoàn thiện đặc tả và thẩm định trong V14–V16 đồng thời |
+| 10.3 | Đánh giá khả năng đáp ứng mục tiêu bảo vệ sở hữu trí tuệ và tương thích trên mẫu được phép; nghiệm thu độc lập công cụ trước tích hợp | 10.3.2: chủ dự án báo PE-QA-V1 thành công, log chi tiết chưa đối chiếu. 10.3.3/10.3.4: Lab V13 mẫu PASS Windows; V14–V16 phát triển song song; 10.3.5 chưa đạt |
 | 10.4 | Khi đủ điều kiện và được duyệt, tích hợp chức năng bảo vệ/ ký Gate vào tab Quản lý tài khoản và khóa phát hành; rà cả luồng Build tự động | Chưa triển khai; giữ cơ chế SEC06 hiện hành |
 | 10.5 | Khi đủ điều kiện và được duyệt, tích hợp chức năng bảo vệ/ ký Add-in vào tab Ký duyệt công cụ | Chưa triển khai; giữ Authenticode và Feature |
 | 10.6 | Nghiệm thu riêng và kết hợp Gate/Add-in, hồi quy baseline V76, tính toàn vẹn, tương thích và hiệu năng; đánh giá độc lập | NotVerified; kiểm thử đúng thành phẩm và đúng host đã duyệt, không thay điều kiện PASS/DENY |
@@ -389,6 +389,13 @@ Bước 10.1–10.7 là các mốc quản lý tổng hợp, không thay lộ tr�
 - V12 ZIP SHA-256 `1684d528eb477e8d4c70adf26b08b27cc4b58df470b3fcbcf3cea46fd7f6bebd`, manifest 100/100. Hai log Windows: Build_All(20261128-180142).log SHA-256 `0be7d0cc11664c3d84a063a804c1a859160ad09f02d0459694affd89fa1856ae`; Test_All(8).log SHA-256 `5907634e5733d951887b630296fd70c6c878a46d38b2f1435793592b4231eb8c`. Cùng Run-c90b4711b5bd4b6a9fb4603fa6244c1d; Build/Test 15/15 mỗi lượt, exit 0, package 20/20 mẫu, publish và đối chiếu binary PASS. Chưa xác minh production trust, native protection, CAD.
 - V13 ZIP SHA-256 `7780c336a590705a1edff1632daaa64209dcef4ef3b6f4b41aff33c00cf3467f`, CRC/manifest 110/110. Hồ sơ Assessment-V13.md đánh giá V1–V12 và từng bước STD-20.1; QA/AuditEvidence.cmake kiểm tra 14 log lưu trữ V5,6,8–12 theo hash pin, trạng thái, cùng Run và fingerprint EXE/DLL do log báo. 7/7 cặp và 7/7 tình huống audit (5 lỗi từ chối, bản gốc và phục hồi chấp nhận); GCC Release và Clang ASan/UBSan Linux regression-only 10/10 mỗi bộ. Không có log Windows PASS riêng V1–4/V7 trong hồ sơ; 10.3.2 vẫn UserReportedWorking, thiếu log chi tiết. Audit không phải attestation hoặc xác minh binary thật. Không thêm CTest/dependencies, giữ core/QA cũ và publish, chỉ đổi nhãn phiên bản và bổ sung hồ sơ/script. Windows V13 (15 CTest) và audit Windows NotVerified.
 - Đối chiếu STD-20.1: bước 03,05 PASS phạm vi mẫu; 01,02,04,07 đạt một phần; 06,08–11 chưa có chứng cứ nghiệm thu đầy đủ. Chưa có thành phẩm native được bảo vệ, chưa chứng minh mức chống dịch ngược. Đề xuất dừng lặp QA nguyên lý, đánh giá phương án bảo vệ IP hợp pháp và kiến trúc giảm phân phối bí mật; chủ dự án duyệt phạm vi, ngưỡng, offline, kiểm thử thành phẩm thật và đánh giá độc lập trước tích hợp. Chưa đạt 10.3.5, không chuyển 10.4–10.7. Không thay Gate/License/INT-06, Authenticode, Windows/CAD security hoặc V76. Cảnh báo upstream/RemoteException còn mở.
+
+**Cập nhật tiến độ V1.14 — 29/11/2026:** Chủ dự án yêu cầu gộp công việc, phát triển V14, V15, V16 đồng thời, chỉ V17 sau khi xác nhận. Không yêu cầu xác nhận từng nhánh nhỏ hoặc tách thêm các phiên bản QA nguyên lý.
+
+- V13 ZIP SHA-256 đã ghi tại V1.13: `7780c336a590705a1edff1632daaa64209dcef4ef3b6f4b41aff33c00cf3467f`. Hai log Windows đã đối chiếu: Build_All(20261128-181052).log SHA-256 `902c2b23d77a47a75d54564c24919fd33770f7eecf3094aae8c496fe0365eba0`; Test_All(9).log SHA-256 `a73517fe74a8c840a21b7481b2a7e905c122c8e5bee913878e1a04927839c436`. Cùng Run-3db8ca967e704414a4b2ec28a3448f67, 15/15 CTest mỗi lượt, exit 0, Lab publish và đối chiếu binary PASS. ReleasePackage 20/20 mẫu. AuditEvidence chạy riêng trên Windows chưa có log; không suy ra PASS từ Build/Test. Baseline Windows cho Build/Test là V13.
+- Kế hoạch gộp: V14 thẩm định giải pháp, kiến trúc, phạm vi và tiêu chí; V15 chuẩn bị/kiểm chứng giải pháp trên EXE/DLL/ARX mẫu, tương thích, chữ ký, hiệu suất và đánh giá bảo mật; V16 chuẩn bị/kiểm thử độc lập Gate và Add-in thực tế được phép, tổng hợp chứng cứ 10.3. Cả ba là các nhánh công việc cùng đợt từ baseline V13, dùng chung hợp đồng và ma trận QA, hợp nhất kết quả trong một đợt bàn giao. Công việc có phụ thuộc kỹ thuật chỉ thực thi khi đầu vào tương ứng đã có và phù hợp; không cần chờ một lần bàn giao riêng cho từng nhánh. Không biến lịch song song thành PASS khi chưa có chứng cứ.
+- V17 là mốc sau xác nhận: chỉ khi V14–V16 đủ chứng cứ, không có FAIL bắt buộc, hoàn tất nghiệm thu độc lập 10.3 và chủ dự án xác nhận rõ ràng mới mở bước tích hợp vào hệ thống (TidiDcad V77 dự kiến, không tự tăng phiên bản). Trước đó giữ nguyên V76, Gate/License, INT-06, Authenticode, Windows/CAD security, yêu cầu offline, tồn đọng LicenseFormats V4/V5, 07/09/System Check. Không coi việc cập nhật Plan là phê duyệt production hoặc thay đổi điều kiện nghiệm thu.
+- STD-18 V1.2 giữ nguyên: AI-14 khảo sát và xác định phụ thuộc; AI-15 review riêng sau thay đổi; AI-16 ma trận hợp lệ/sai/biên/gián đoạn/hồi quy; AI-17 kiểm thử lại trên nguồn hợp nhất cuối; AI-18 bàn giao với bằng chứng từng host, NotVerified và giới hạn. Chưa chọn giải pháp bảo vệ native production, chưa có thành phẩm native được bảo vệ, chưa nghiệm thu 10.3.5 hoặc mở 10.4–10.7. Cập nhật này chỉ ghi tiến độ và phương thức tổ chức triển khai, chưa tạo mã V14–V17.
 
 ## 2. Cấu trúc bàn giao bắt buộc
 
