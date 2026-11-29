@@ -1,7 +1,7 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.19  
+**Phiên bản:** 1.20  
 **Ngày cập nhật:** 29/11/2026  
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
@@ -17,7 +17,7 @@
 5. Không đổi thuật toán hình học, UI, settings, XData, tên lệnh, cấu trúc nguồn và target ngoài phạm vi cần thiết. Không thay đổi giao thức Gate, chữ ký, mã máy hoặc License trong công việc tích hợp.
 6. Kiểm tra tĩnh không thay thế Build, APPLOAD và Runtime. Mỗi kết luận phải có chứng cứ trên nguồn cuối cùng theo STD-18.
 
-**Plan — Tổng thể hướng phát triển thực tế TidiDcad (cập nhật 28/11/2026)**
+**Plan — Tổng thể hướng phát triển thực tế TidiDcad (cập nhật 29/11/2026)**
 
 Plan là một phần của STD-20, được quản lý trực tiếp tại đây; không tạo quy ước, file kế hoạch hoặc dự án riêng. Đây là nơi ghi yêu cầu và tiến độ phát triển chính thức của TidiDcad; README DCAD chỉ là thông tin tổng hợp, không thay thế Plan. Plan không thay đổi hợp đồng tích hợp đang hiệu lực khi chưa có thiết kế và nghiệm thu được duyệt.
 
@@ -33,7 +33,7 @@ Plan là một phần của STD-20, được quản lý trực tiếp tại đâ
 | 06 | Chống sửa Add-in (SEC-AT) | Ký số nhúng Authenticode cho thành phẩm; xác minh tính toàn vẹn và danh tính phát hành DCAD; từ chối nghiệp vụ trong ranh giới bảo vệ đã duyệt | V59 — đã triển khai; chủ dự án xác nhận các ca chính trên Dtscr V121 / AutoCAD 2022 |
 | 07 | Chống lùi đồng hồ (SEC-07) | Bảo vệ thời hạn License offline, phát hiện lùi thời gian và xử lý hợp lệ | **Tạm dừng phát triển** theo quyết định chủ dự án 26/11/2026; chưa triển khai code |
 | 08 | Cải tiến xác thực máy — Machine Identity V2 (LIC-02) | SMBIOS UUID + System Serial Number + Mainboard Serial Number; tối thiểu 2 giá trị hợp lệ khớp với License đã ký | Đã triển khai từ V60/V61, kế thừa V68; chủ dự án xác nhận OK ngày 28/11/2026 (UserReportedWorking=YES). Log từng ca Windows/CAD còn thiếu: NotVerified |
-| 09 | Feature-Bound Execution (DCAD-FBE) — chống bỏ qua Gate | Ràng buộc Feature với thành phần thiết yếu của nghiệp vụ, không chỉ ALLOW/DENY; nghiên cứu độc lập, kiểm soát tác động, duyệt từng bước | **Tạm dừng tại 09.3** theo chủ dự án 28/11/2026; 09.1–09.2 đã duyệt hướng nghiên cứu, chưa duyệt thiết kế 09.3, chưa code/tích hợp |
+| 09 | Feature-Bound Execution (DCAD-FBE) — chống bỏ qua Gate | Nghiên cứu tính xác thực kết quả và thực thi quyền, giữ hệ thống xác thực hiện có; tương thích/hiệu năng ưu tiên, Plan gộp P1–P3 | **P1 khảo sát/Blocked**, Plan 09-R0–R6 V1.20; triển khai 09.3 vẫn tạm dừng, chưa khóa thiết kế, chưa code/Build/tích hợp |
 | 10 | Mã hóa chống dịch ngược (Binary Encryption + Code Virtualization) | Nghiên cứu một công cụ bảo vệ dùng chung cho Gate và Add-in, nghiệm thu độc lập trước tích hợp hai luồng ký (baseline hiện tại V77); chi tiết tại [STD-20.1](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Lab V20 đóng băng, QA 20/20 và RealQA đối chứng PASS; nghiên cứu khả thi trên DLL mẫu; V21/V78 chưa mở |
 
 ```text
@@ -239,6 +239,74 @@ QA nguồn V61: GCC/Clang ASan/UBSan 38/38 parser + 50.000 biến đổi mỗi c
 **Nguồn đối chiếu trong lần điều chỉnh:** [Thales Sentinel License Manager](https://docs.sentinel.thalesgroup.com/softwareandservices/ldk/LDKdocs/SPNL/LDK_SLnP_Guide/Distributing/License_Manager/020-License_Manager_Type.htm) mô tả các loại License Manager, bao gồm service cho Admin LM; [Microsoft Service Security and Access Rights](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights), [Service User Accounts](https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts), [Named Pipe Security](https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipe-security-and-access-rights), [LocalService](https://learn.microsoft.com/en-us/windows/win32/services/localservice-account), [App Control](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/appcontrol) để phân biệt cách ly service với cưỡng chế mã thực thi. Không coi các nguồn xác nhận DCAD đã đạt bảo mật tương đương, không chọn SDK thương mại.
 
 **Cổng kế tiếp 09.3 (phạm vi điều chỉnh, chưa chuyển 09.4):** đối chiếu giữ Gate hiện tại, Windows Service chỉ xác thực, Windows Service có phụ thuộc nghiệp vụ thực sự và các lựa chọn FBE Data/Execution đã khảo sát; xác định mô hình nguy cơ, phần nào cần tách, có thực sự cần quản lý khóa mới không, chi phí IPC/hiệu năng, phụ thuộc cài đặt, quyền, trạng thái mất service và tương thích V61. Trình phương án ít thay đổi nhất, ma trận ảnh hưởng các module, trách nhiệm admin/developer/user, lifecycle cài/gỡ/upgrade/restore, kế hoạch QA so sánh bypass đơn thuần và kiểm thử trên máy do khách kiểm soát. Nếu chỉ chuyển boolean sang service hoặc tăng phức tạp không đem lại đủ lợi ích thì không tích hợp. Chỉ chuyển 09.4 sau chủ dự án duyệt phương án 09.3; giữ nguyên các cổng prototype và pilot 09.5–09.10, nghiệm thu 08 trước tích hợp production. Đây là cập nhật yêu cầu và hướng khảo sát, chưa đọc lại ZIP V61 trong lượt này, chưa rà source service (chưa có), chưa code/build/test, không tăng version, V59 baseline đã xác nhận và V61 ứng viên chờ Windows/CAD.
+
+**PLAN 09 — Điều chỉnh nghiên cứu tính xác thực kết quả cấp quyền và thực thi quyền, 29/11/2026 (V1.20)**
+
+**Quyết định phạm vi:** Chủ dự án yêu cầu tổng hợp toàn bộ trao đổi gần đây thành Plan chi tiết, lưu tiến độ và cổng kiểm soát trên GitHub; nghiên cứu toàn bộ tính khả thi trước khi chốt phương án và code, ưu tiên tương thích và hiệu năng, gộp các đợt Build. Đây là quyền cập nhật tài liệu và nghiên cứu, không phải quyền sửa nguồn, mở version phần mềm, duyệt kiến trúc cụ thể hoặc nghiệm thu. Baseline khảo sát hiện tại là V77 theo ghi nhận tiến độ V1.16–V1.19; V77 được chủ dự án báo hoạt động OK nhưng thiếu log runtime chi tiết. Không thay hợp đồng đang hiệu lực, không thay các quyết định lịch sử 09.1–09.3; trạng thái triển khai 09.3 vẫn tạm dừng, chỉ tiếp tục khảo sát và chuẩn bị Plan. Các mục khác không thay đổi.
+
+**09-R0 — Mục tiêu, ranh giới, ưu tiên:** 
+- Mục tiêu chính: kết quả ALLOW không chính xác hoặc thông tin quyền không hợp lệ tại phía Add-in không đủ để sử dụng thao tác/tài nguyên thực sự được bảo vệ. Không coi việc đổi bool thành số, chuỗi, hash, token hoặc session handle là bằng chứng đạt. Phân biệt (A) dữ liệu/quyền sai do lỗi tích hợp hoặc truyền nhận, (B) caller không được cấp quyền nhưng yêu cầu dịch vụ thật, (C) người có toàn quyền quản trị, toàn bộ runtime và tài nguyên trên máy khách. Chỉ xác nhận mức bảo đảm trong phạm vi đã kiểm chứng; không tuyên bố bảo đảm tuyệt đối cho C trong mô hình offline. Phân biệt chữ ký hợp lệ của file, chữ ký dữ liệu cấp quyền và tính đúng của quá trình ra quyết định; chữ ký không tự chứng minh mọi bước đã thực thi.
+- Ưu tiên tương thích native C++17/x64/MSVC và AutoCAD 2022, hiệu năng, hình học/Undo/XData/settings/UI nguyên trạng, offline, tối thiểu phụ thuộc. Ưu tiên giữ Dreq 6, License V4/V5, SMBIOS 2/3, Feature/Edition/time, SEC06/SEC-AT, khóa ký và quy trình ký. Không phát sinh ràng buộc cấp lại License vì cài lại Windows nếu không được duyệt. Thành phần chạy nền Windows là lựa chọn khảo sát, không bắt buộc. Không sử dụng khóa riêng issuer trên máy khách.
+- 12 tiêu chí khảo sát công nghệ trước đây chỉ là gợi ý: đầy đủ cổng, C/C++, mã nguồn mở, giấy phép thương mại, Windows/MSVC, DLL/ARX, offline, giữ License/Gate, hiệu năng, phụ thuộc nghiệp vụ thật, mã nguồn triển khai, ít dependency. Không dùng chúng như bộ lọc cứng để loại tài liệu. Ưu tiên nguồn mở và tài liệu chính thức nhiều nguồn, không tích hợp chỉ vì có thư viện.
+
+**09-R1 — Sàng lọc kỹ thuật (kết luận thiết kế, không phải kết quả thử):**
+
+| Phương án | Giá trị và hạn chế | Định hướng |
+|---|---|---|
+| Gate/License hiện hành | Xác thực dữ liệu, chữ ký, caller, Feature và thời hạn; kết quả Boolean không tự thực thi quyền | Giữ baseline, làm đối chứng |
+| State Machine | Kiểm soát trình tự và trạng thái; không tự chứng minh quá trình xác thực thật hoặc cưỡng chế quyền | Chỉ tham khảo |
+| Session-Based Authorization | Quản lý vòng đời, ngữ cảnh, giới hạn quyền; không tự tạo ranh giới tin cậy | Bổ trợ nếu cần |
+| Authenticated Authorization | Bảo vệ tính toàn vẹn/nguồn gốc thông tin quyền; không tự bảo đảm bên cấp quyền quyết định đúng | Chỉ chọn khi có mô hình trust/key hoặc cơ chế giao tiếp chuẩn phù hợp |
+| Capability/Reference Monitor | Kiểm soát truy cập tại nơi thực thi; giá trị chỉ có nếu thao tác thật nằm trong phạm vi kiểm soát | Ưu tiên nguyên lý |
+| Windows Service | Tách tiến trình, quyền OS, giao tiếp nội bộ; không bảo đảm trước administrator; không tự xác minh module CAD qua handle khác tiến trình | Ứng viên có điều kiện, chưa duyệt |
+| TPM/dongle/server | Ranh giới khác phần mềm thuần; thay đổi triển khai, phần cứng hoặc offline | Tham khảo, không đưa vào Plan mặc định |
+| Biscuit | Chính sách/dữ kiện cấp quyền; không tự gọi các phép xác thực DCAD | Tham khảo, không thêm runtime |
+| in-toto | Bằng chứng chuỗi cung ứng, không phải xác thực trình tự kiểm tra runtime CAD | Tham khảo riêng cho phát hành, không thêm runtime |
+| Cap'n Proto RPC / Microsoft WIL | Mô hình object capability / quản lý tài nguyên RAII; không tự bảo đảm an toàn DCAD | Tham khảo mã nguồn, chưa chọn dependency |
+
+**Nguồn tham khảo và cách dùng (không coi là nghiệm thu DCAD):**
+- [Thales Sentinel Login](https://docs.sentinel.thalesgroup.com/softwareandservices/ldk/LDKdocs/Tbox/Licensing_API/hasp_login.htm), [Licensing API](https://docs.sentinel.thalesgroup.com/ldk/LDKdocs/Tbox/Toolbox/Using_the_Licensing_API.htm): phân biệt trạng thái và session; không sao chép chính sách tiếp tục phiên sau khi License hết hạn.
+- [NIST Reference Monitor](https://csrc.nist.gov/glossary/term/reference_monitor), [FIPS 186-5](https://csrc.nist.gov/pubs/fips/186-5/final): kiểm soát truy cập đầy đủ; chữ ký không chứng minh tính đúng của quyết định.
+- [Microsoft Windows Security Servicing Criteria](https://www.microsoft.com/en-us/msrc/windows-security-servicing-criteria): administrator thuộc trusted computing base; không coi service là ranh giới tuyệt đối. [RPC authentication levels](https://learn.microsoft.com/en-us/windows/win32/rpc/authentication-levels), [RPC Security Essentials](https://learn.microsoft.com/en-us/windows/win32/rpc/rpc-security-essentials), [Service Security](https://learn.microsoft.com/en-us/windows/win32/services/service-security-and-access-rights): xác thực và phân quyền kênh IPC chuẩn, đánh giá chi phí và phạm vi tin cậy. Không tự thiết kế giao thức mật mã.
+- [Microsoft GetModuleHandleW](https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getmodulehandlew): handle module theo tiến trình, không chuyển nguyên hợp đồng caller sang service. [Autodesk ObjectARX 2022](https://help.autodesk.com/view/OARX/2022/ENU/): ngữ cảnh CAD và transaction/document lock cần giữ đúng host.
+- Mã nguồn tham khảo: [Microsoft WIL](https://github.com/microsoft/wil) (MIT, resource.h), [Cap'n Proto RPC](https://capnproto.org/rpc.html) / [source](https://github.com/capnproto/capnproto), [Biscuit](https://github.com/eclipse-biscuit/biscuit-rust), [in-toto](https://github.com/in-toto/in-toto). Chưa chọn phiên bản/thư viện production; nếu đề xuất dùng, phải đọc license/NOTICE, pin commit, rà dependency/MSVC x64, kích thước và bảo trì trước duyệt. Không mặc định đưa mã bên ngoài vào sản phẩm.
+
+**09-R2 — Kiến trúc ứng viên và luồng:** Giữ hệ thống xác thực hiện hữu; quản lý quyền theo ngữ cảnh tại nơi cung cấp dịch vụ, không lấy ALLOW ở client làm căn cứ duy nhất cho thao tác được bảo vệ. Nếu thật sự có một dịch vụ cần kiểm soát truy cập độc lập, khảo sát thành phần thực thi tách tiến trình, xác thực giao tiếp chuẩn và quyền tối thiểu. Không chuyển đối tượng/handle CAD hay toàn bộ nghiệp vụ sang tiến trình ngoài; phần transaction/geometry thuộc CAD host. Định danh caller do bên thực thi quyền kiểm chứng theo ranh giới thực tế, không tin lời khai đơn thuần. Trạng thái lỗi, thiếu quyền, không tương thích, mất kết nối hoặc hủy lệnh phải từ chối thao tác được bảo vệ an toàn; bảo toàn bản vẽ, không tự kéo dài quyền qua lần gọi chức năng mới. Không thêm token, chữ ký runtime hay khóa mới nếu kênh và mô hình quyền đã đủ cho mục tiêu được duyệt. Không chốt IPC, API, thời hạn session, mã lỗi, key, schema hay tên file production trước khi khảo sát nguồn/pilot. Nếu không có dịch vụ thiết yếu phù hợp hoặc không đạt mô hình nguy cơ được chấp nhận, chọn giữ V77, dừng triển khai.
+
+**09-R3 — Plan gộp giai đoạn, dự kiến hai đợt Build chính sau khi khóa thiết kế:**
+
+| Giai đoạn | Công việc và đầu ra cụ thể | Điều kiện chuyển bước | Trạng thái |
+|---|---|---|---|
+| P1 — Khả thi toàn diện, không Build sản phẩm | Đọc nguồn V77 và Add-in thật; truy vết GateClient/Gate/SDK/caller, module lifetime, Integration, issuer và publish; đối chiếu phương án tối giản với service/capability; lập bảng trust/đối thủ, hành vi quyền, API/ABI, ownership, dependency, dữ liệu, triển khai cài/gỡ/upgrade/rollback, tương thích old/new, ngưỡng hiệu năng và QA. Xác định dịch vụ cần bảo vệ và bằng chứng có thể đo; nếu không phù hợp dừng. | AI-14: có baseline và source Add-in thực, không còn giả định trọng yếu chưa xử lý; chủ dự án duyệt giới hạn, phương án và phạm vi. Không dùng dự đoán làm PASS. | Đang khảo sát tài liệu; chưa khóa thiết kế; BLOCKED ở nguồn Add-in và tính khả thi ranh giới thực thi |
+| P2 — Build chính 1, pilot độc lập | Sau P1 được duyệt: triển khai tối thiểu cơ chế quyền đã duyệt, Gate/Client cần thiết và đúng một Add-in thử nghiệm, không sửa hệ thống phát hành production. Review riêng, test cùng baseline trên Windows/MSVC/CAD; so sánh thao tác được bảo vệ, dữ liệu, hình học, thời gian, vòng đời và lỗi. | Đạt ca quyền sai trong QA tại ranh giới thực thi đã định nghĩa, ca hợp lệ/thiếu quyền, hồi quy, hiệu năng; có log Build/APPLOAD/Runtime riêng; chủ dự án xác nhận pilot. Không đạt thì dừng hoặc quay P1, không mở rộng hệ thống. | Chưa mở |
+| P3 — Build chính 2, tích hợp đồng bộ và nghiệm thu | Sau pilot đạt: sửa chính xác Gate/Client, API/metadata nếu cần, TidiDcad/Integration, đóng gói, build/publish/upgrade/rollback và QA trong một đợt tích hợp; rà diff riêng, Build nguồn cuối, kiểm thử toàn bộ phạm vi và ca tương thích; hoàn thiện tài liệu, chứng cứ, bộ bàn giao. | AI-15–18: kiểm thử lại nguồn cuối, các cổng bắt buộc đạt, không thay đổi ngoài phạm vi; chỉ phát hành khi đủ bằng chứng và chủ dự án duyệt. | Chưa mở |
+
+Hai đợt Build là mục tiêu gộp công việc, không phải giới hạn cứng. Nếu sửa code sau test thì phải build/test lại phần bị ảnh hưởng theo AI-17, không bỏ cổng để giữ số lần Build. Giai đoạn P1 bao gồm 09.3–09.4 sau khi được mở lại đúng phạm vi; P2 gộp 09.5–09.8, P3 gộp 09.9–09.10. Không tự đánh dấu các bước cũ đã đạt hay bỏ qua yêu cầu duyệt. Không tạo dự án/phiên bản thử nghiệm chỉ để chứng minh một handle hoạt động.
+
+**09-R4 — Phạm vi ảnh hưởng, ma trận tương thích và ba vai trò:**
+- Giữ: thuật toán CAD, UI/command, geometry/XData/settings, catalog Tool/Feature, nhận diện SMBIOS, chữ ký và danh tính phát hành. Ưu tiên giữ License V4/V5, Dreq, issuer/Licensecc, schema và cấu trúc STD-03.
+- Cần khảo sát/sửa nếu được duyệt: DcadLicenseGate.h/.cpp, DcadGateClient.h/.cpp, vòng đời module, điểm sử dụng quyền ở Add-in pilot; IntegrationModel/Export và mã nhúng, metadata/ABI, TidiDcad và Build/QA/publish liên quan. Chỉ thêm service hoặc dependency khi giá trị được chứng minh. Danh sách file này là định hướng, diff chính thức phải được lập trên nguồn thật ở P1. Không cam kết ABI cũ tương thích nếu hợp đồng đổi.
+- Tương thích phải có bảng Gate cũ/mới × Add-in cũ/mới × License hợp lệ cũ/mới (nếu thay format), thiếu/sai version, nhiều Add-in, CAD restart, cài lại Windows/khôi phục, rollback. Không coi API legacy là đường thay thế cho yêu cầu của Feature đã nâng cấp. Không tự ép nâng cấp toàn bộ khách hàng.
+- Quản trị: giữ quyền cấp/ký, quản lý hợp đồng, duyệt phát hành và rollback. Phát triển: nhận Integration hợp lệ, build không cần private key production, kiểm thử đúng target. Sử dụng: giữ thao tác CAD, thông báo lỗi rõ ràng, không mất dữ liệu, không yêu cầu Internet. Nếu chọn service thì có quy trình cài/gỡ/khôi phục đã duyệt, không ép thay bảo mật Windows toàn máy.
+
+**09-R5 — Cổng QA và chuẩn chứng cứ:**
+| Nhóm | Expected |
+|---|---|
+| Quyền hợp lệ | Nghiệp vụ thực tế tương đương baseline |
+| Thiếu/không hợp lệ một điều kiện, sai chữ ký/máy/Feature/thời hạn | Từ chối theo hợp đồng hiện hữu |
+| Quyết định cấp quyền sai/không nhất quán trong fixture QA | Không được thực hiện dịch vụ được bảo vệ tại ranh giới đã duyệt; đối chứng baseline, không suy diễn ra toàn bộ runtime |
+| Quyền/phiên không hợp lệ hoặc hết hiệu lực nếu sử dụng session | Từ chối theo chính sách đã duyệt; không mở rộng quyền |
+| Lỗi phụ thuộc, mất kết nối, hủy, nhiều Add-in, dữ liệu dở dang | Xử lý an toàn, không treo/hỏng bản vẽ, phục hồi đúng |
+| Hiệu năng và hồi quy | So sánh cùng host, cùng dữ liệu, cold/warm, thời gian cấp quyền và nghiệp vụ; đo p50/p95, không gọi thêm kiểm tra trong vòng lặp hình học/hover/DrawJig nếu không cần; ngưỡng số do P1 thống nhất trước test |
+| Triển khai | Offline, đúng host, Build/APPLOAD/Runtime riêng; cài/upgrade/rollback, tương thích theo ma trận đã duyệt |
+
+Mỗi ca có ID, baseline/ứng viên, hash nguồn/thành phẩm, host/toolset, điều kiện, expected, actual, PASS/FAIL/NotVerified/N/A và bằng chứng. Không dùng mock PASS, review hoặc test host khác thay cho CAD thật. Không đặt tỷ lệ tăng bảo mật khi chưa có dữ liệu. AI-14 trước code; AI-15 review riêng và diff có lý do; AI-16 ma trận lỗi/biên/gián đoạn/hồi quy; AI-17 test lại sau lần sửa cuối; AI-18 hồ sơ bàn giao có chứng cứ. Không phát hành production nếu cổng bắt buộc FAIL hoặc chưa xác minh.
+
+**09-R6 — Kiểm soát tiến độ và cập nhật GitHub:**
+- Nguồn sự thật là Plan STD-20 trong repo Tidi6969/QuyUoc. Trước mỗi phiên làm việc fetch bản mới nhất STD-20 và STD-18; xác minh baseline, phạm vi, trạng thái và quyền chuyển bước. Mọi thay đổi quan trọng phải có căn cứ và được chủ dự án duyệt; cập nhật Plan không tự mở quyền sửa code.
+- Sau mỗi mốc nghiên cứu/duyệt/Build/QA hoặc thay đổi quyết định, ghi ngày, mã giai đoạn, baseline/ứng viên, trạng thái trước→sau, việc đã làm, tài liệu/commit/hash/log được phép công bố, giới hạn/blocker, hành động kế tiếp và xác nhận nếu có. Trạng thái quản lý: Chưa mở / Đang nghiên cứu / Blocked / Chờ duyệt / Đã duyệt phạm vi / Đang thực hiện / Chờ nghiệm thu / Đạt; trạng thái kiểm thử riêng PASS/FAIL/NotVerified/N/A. Không đánh dấu Đạt từ việc đọc tài liệu.
+- Một lần cập nhật có nội dung hợp nhất, tránh commit lẻ từng ca nhỏ; nhưng không bỏ cập nhật sau mỗi mốc. Dùng SHA hiện tại để tránh ghi đè thay đổi đồng thời, tăng version tài liệu đúng quy ước, đọc lại sau commit để xác minh nội dung và link. Bảo toàn lịch sử quyết định trước, không thay phần hợp đồng kỹ thuật đang hiệu lực nếu chưa được duyệt. Không đưa khóa riêng, License khách hàng, dữ liệu nhạy cảm, source/binary/log thô lên repo quy ước. Không tăng version sản phẩm chỉ vì sửa Plan.
+- Tiến độ hiện tại 29/11/2026: P1 đang khảo sát, đã đối chiếu STD-18 V1.2 và STD-20 V1.19, các nguồn Thales/NIST/Microsoft và tài liệu mã nguồn mở nêu trên. Chưa xác minh lại byte ZIP V77 trong lần cập nhật này; thông tin baseline lấy từ lịch sử Plan. Chưa có đầy đủ source Add-in pilot và chưa xác minh Windows/MSVC/CAD, chưa khóa ranh giới thực thi hoặc hợp đồng mới. Trạng thái khả thi tổng thể NotVerified. Chưa code, chưa Build, chưa chọn dependency, chưa tăng version phần mềm, chưa nghiệm thu. Bước tiếp theo: P1, giải quyết blocker và trình đặc tả khả thi để duyệt; nếu không đạt, giữ nguyên V77. Không chuyển P2 chỉ vì đã lưu Plan.
 
 **Quản lý và cập nhật Plan (bắt buộc):**
 
