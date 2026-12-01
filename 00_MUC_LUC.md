@@ -1,4 +1,6 @@
-# BỘ TIÊU CHUẨN DCAD — V1.26
+# BỘ TIÊU CHUẨN DCAD — V1.27
+
+Cập nhật trực tuyến 01/12/2026 — [STD-18 V1.3](18_Karpathy_Guidelines_cho_AI_lap_trinh.md): bổ sung mục 2.1 / AI-19 nâng mục tiêu có kiểm chứng theo be-delusional, bảo toàn bất biến, xác định chuẩn bằng chứng và giới hạn khả thi trước khi code; áp dụng thiết kế/cải tiến, không ép nâng mục tiêu với bản vá nhỏ. Giữ bốn nguyên tắc Karpathy, quyền sửa, phạm vi và các cổng QA hiện hành; không sửa/build phần mềm, ZIP tổng V1.17 giữ nguyên.
 
 Cập nhật trực tuyến 28/11/2026 — [STD-20 V1.4](20_Quy_uoc_ban_giao_key_Addin.md): cập nhật baseline V74 được chủ dự án xác nhận OK, bổ sung hạng mục 10 vào Plan chính thức (Handover V1/Lab V3, đối chiếu nguồn V70 → V74, cổng nghiệm thu độc lập và tích hợp dự kiến). STD-20.1 vẫn tạm thời; chưa triển khai bảo vệ native hoặc tích hợp V74, giữ hợp đồng kỹ thuật, mã nguồn và ZIP quy ước đã phát hành.
 
@@ -70,7 +72,7 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 | 15 | [Xử lý lỗi và HARD STOP](15_Xu_ly_loi_va_HARD_STOP.md) | Bắt buộc |
 | 16 | [QA mã nguồn, Build, kiểm thử và nghiệm thu](16_DataManifest_BuildInfo_va_QA.md) | Bắt buộc |
 | 17 | [Autoupdate — Tự động build, đồng bộ GitHub và ghi nhận xác nhận OK](17_Autoupdate.md) | Bắt buộc khi cập nhật GitHub hoặc người dùng xác nhận phiên bản OK |
-| 18 | [Nguyên tắc AI lập trình theo Karpathy](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code |
+| 18 | [Nguyên tắc AI lập trình theo Karpathy — V1.3](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code; AI-19 khi thiết kế/cải tiến |
 | 20 | [Bàn giao Key và tích hợp bản quyền Add-in DCAD](20_Quy_uoc_ban_giao_key_Addin.md) | Bắt buộc khi bàn giao bộ tích hợp và tích hợp Add-in theo hợp đồng đã xác nhận |
 | 20.1 | [Mã hóa chống dịch ngược (Tạm thời)](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Nghiên cứu/phát triển; chưa áp dụng production |
 
