@@ -1,12 +1,12 @@
 # DCAD-STD-16 — Quy trình QA mã nguồn, Build, kiểm thử và nghiệm thu
 
-**Phiên bản:** 1.22  
-**Cập nhật:** 26/11/2026  
+**Phiên bản:** 1.23  
+**Cập nhật:** 01/12/2026  
 **Mức áp dụng:** Bắt buộc
 
 ## 1. Bộ tiêu chí kỹ thuật QA mã nguồn [CORE]
 
-**DCAD-CODE-QA-001.** Bắt buộc đánh giá mỗi lần tạo/sửa mã nguồn DCAD, gồm C++, C#, AutoLISP, script, project/build và dữ liệu/cấu hình liên quan. Đây là bộ tiêu chí và bằng chứng chất lượng, **không phải quy trình lập trình thứ hai**. STD-18 (AI-01–AI-18) là nguồn duy nhất trong hai quy ước về phương pháp làm việc của AI: khảo sát, baseline/phạm vi, nguyên nhân, lựa chọn giải pháp, diff, review, lập ca thử, retest và bàn giao. STD-16 sử dụng kết quả và bằng chứng từ STD-18, không lập lại checklist hoặc quy trình tương đương. Các hợp đồng kỹ thuật chuyên ngành vẫn thuộc quy ước tương ứng.
+**DCAD-CODE-QA-001.** Bắt buộc đánh giá mỗi lần tạo/sửa mã nguồn DCAD, gồm C++, C#, AutoLISP, script, project/build và dữ liệu/cấu hình liên quan. Đây là bộ tiêu chí và bằng chứng chất lượng, **không phải quy trình lập trình thứ hai**. STD-18 (AI-01–AI-19) là nguồn duy nhất trong hai quy ước về phương pháp làm việc của AI: khảo sát, baseline/phạm vi, nguyên nhân, lựa chọn giải pháp, diff, review, lập ca thử, retest và bàn giao. STD-16 sử dụng kết quả và bằng chứng từ STD-18, không lập lại checklist hoặc quy trình tương đương. Các hợp đồng kỹ thuật chuyên ngành vẫn thuộc quy ước tương ứng.
 
 ### 1.1. Tiêu chí kiểm toán kỹ thuật
 
@@ -43,7 +43,7 @@ Giữ nguyên ID kỹ thuật từ V1.21 để truy vết. Các ID QA01–QA06, 
 Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hiện có thay vì lập lại. Mỗi hàng kỹ thuật/ca thử có `RequirementID | Applies | Expected | Actual | Result | Evidence | Host/Tool | Notes`; dùng PASS / FAIL / NotVerified / N/A theo phần điều kiện nghiệm thu bên dưới. Evidence phải truy được đến source/file:hàm, analyzer, log, test, ảnh hoặc hash phù hợp với phép kiểm. Danh sách phát hiện ghi ID, P0–P4, vị trí, ảnh hưởng, trạng thái xử lý và bằng chứng retest; tham chiếu AI-15–AI-18 cho thông tin review, diff, baseline, scope và bàn giao, không yêu cầu bản sao.
 
 - `SOURCE_QA_RESULT`: tổng hợp QA07–QA21 còn hiệu lực (các ID kỹ thuật tại bảng trên) và yêu cầu chất lượng nguồn chuyên ngành áp dụng. FAIL nếu có tiêu chí bắt buộc FAIL; nếu không FAIL nhưng thiếu kiểm chứng bắt buộc thì NotVerified; PASS khi tất cả tiêu chí nguồn bắt buộc áp dụng đã PASS, N/A có lý do.
-- `BUILD_RESULT`, `STANDARD_RESULT`, `RUNTIME_RESULT`, `RELEASE_APPROVED`: theo phần trạng thái và điều kiện bàn giao bên dưới. STANDARD_RESULT bao gồm kết quả STD-18/AI-01–AI-18 và các quy ước khác áp dụng. RELEASE_APPROVED chỉ YES nếu SOURCE_QA_RESULT và mọi kết quả bắt buộc khác áp dụng đều PASS, không còn lỗi chặn. Không suy từ QA tĩnh hoặc build sang runtime.
+- `BUILD_RESULT`, `STANDARD_RESULT`, `RUNTIME_RESULT`, `RELEASE_APPROVED`: theo phần trạng thái và điều kiện bàn giao bên dưới. STANDARD_RESULT bao gồm kết quả STD-18/AI-01–AI-19 và các quy ước khác áp dụng. RELEASE_APPROVED chỉ YES nếu SOURCE_QA_RESULT và mọi kết quả bắt buộc khác áp dụng đều PASS, không còn lỗi chặn. Không suy từ QA tĩnh hoặc build sang runtime.
 - Thiếu môi trường/SDK/host hoặc dữ liệu: ghi NotVerified, blocker và phép thử cần thực hiện. Điều kiện gửi source chờ kiểm thử thực hiện theo STD-18 AI-18 và cổng nghiệm thu bên dưới; không tự xác nhận production.
 
 ## DataManifest, BuildInfo, checklist và nghiệm thu [CORE]
@@ -57,7 +57,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 - `Log`: Version/Date/Summary/FilesChanged/CommandsChanged/DataImpact/LanguageImpact/LayerImpact/XDataImpact/Compatibility/BuildResult/KnownIssues.
 - **Checklist trước bàn giao**:
 
-  - [ ] Với AI, tham chiếu kết quả và bằng chứng STD-18 (AI-01–AI-18); không lập lại checklist phương pháp lập trình.
+  - [ ] Với AI, tham chiếu kết quả và bằng chứng STD-18 (AI-01–AI-19); không lập lại checklist phương pháp lập trình.
   - [ ] Target/framework/reference đúng cho từng CAD, không lẫn host.
   - [ ] Xác nhận các target được triển khai đều thuộc AutoCAD 2022, AutoCAD 2025 hoặc GstarCAD 2027 và đúng phạm vi dự án. Không còn nhánh source, SDK/Reference, script, project target, DLL, log, output portable hoặc mục manifest của CAD ngoài phạm vi.
   - [ ] Release build từng target được kiểm chứng riêng; `Build_All.cmd` ở root điều phối `Build_Release.cmd /nopause` đúng thư mục `%~3`, không dùng nhãn `%~2` thay đường dẫn.
@@ -108,7 +108,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 | STD-14 | Transaction/Undo/ESC và hiệu năng không phá bản vẽ | DWG trước/sau Cancel/Undo, log ngoại lệ, phép thử tập lớn khi liên quan |
 | STD-15 | Lỗi hiển thị đúng, log/diagnostic đủ, HARD STOP khi lặp | Ca lỗi giả lập hoặc tái hiện; log lỗi và hành vi khôi phục |
 | STD-16 | Manifest, BuildInfo, release gating, trạng thái đúng | Bảng nghiệm thu cuối và đối chiếu thực tế từng file/host |
-| STD-18 | Đạt ma trận AI-01–AI-18 theo phạm vi | Tham chiếu ma trận và bằng chứng STD-18, không lập lại |
+| STD-18 | Đạt ma trận AI-01–AI-19 theo phạm vi | Tham chiếu ma trận và bằng chứng STD-18, không lập lại |
 | STD-17 | Khi cập nhật GitHub hoặc xác nhận OK: baseline/version, lưu bản mới, metadata và kiểm tra sau commit | AUTO-01–AUTO-13 theo STD-17, commit, ZIP/metadata và trạng thái nghiệm thu riêng |
 | STD-20 | Khi tích hợp bản quyền/bộ bàn giao Key: tuân thủ hợp đồng hiện hành, không làm suy yếu Gate | Ma trận và bằng chứng nghiệm thu theo STD-20 đúng target, build/runtime tách riêng |
 
@@ -123,7 +123,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 
 - Kiểm tra cập nhật GitHub theo STD-17 AUTO-01–AUTO-13: chọn baseline gần nhất khi không có chỉ định; version mới mặc định max đã lưu + 1; không ghi đè bản cũ; README module và DCAD có trạng thái mới nhất/đã nghiệm thu riêng; đọc lại ZIP/changelog/metadata sau commit. Chỉ lưu bản gốc hoặc metadata không tự tăng version phần mềm.
 
-- Khi AI phân tích/viết/sửa/rà soát code, kiểm tra **STD-18, AI-01–AI-18** theo phạm vi; không gán PASS khi thiếu bằng chứng.
+- Khi AI phân tích/viết/sửa/rà soát code, kiểm tra **STD-18, AI-01–AI-19** theo phạm vi; không gán PASS khi thiếu bằng chứng.
 
 ## Bổ sung 19/11/2026 — Kiểm thử EXE portable trong thư mục con DProgram
 
