@@ -1,8 +1,8 @@
 # DCAD-STD-18 — Quy tắc AI lập trình theo 4 nguyên tắc Karpathy
 
 **Mã quy ước:** 18  
-**Phiên bản:** 1.2  
-**Ngày cập nhật:** 24/11/2026  
+**Phiên bản:** 1.3  
+**Ngày cập nhật:** 01/12/2026  
 **Mức áp dụng:** BẮT BUỘC với mọi yêu cầu AI phân tích, viết, sửa, gỡ lỗi hoặc rà soát mã nguồn của DCAD.  
 **Nguồn tham khảo:** https://github.com/multica-ai/andrej-karpathy-skills (MIT), dự án diễn giải các nhận xét của Andrej Karpathy về lỗi thường gặp của AI khi viết code. Nội dung dưới đây được điều chỉnh cho hệ thống DCAD, không sao chép toàn bộ tài liệu gốc.
 
@@ -24,6 +24,21 @@
 - Khi thiếu nguồn, dữ liệu mâu thuẫn hoặc không thể xác minh baseline, báo rõ giới hạn và không tạo mã dựa trên giả định nguy hiểm.
 
 **Đầu ra tối thiểu trước khi thực hiện:** mục tiêu, phạm vi, giới hạn, baseline và tiêu chí hoàn thành.
+
+### 2.1. NÂNG MỤC TIÊU CÓ KIỂM CHỨNG — AI-19 (BẮT BUỘC KHI THIẾT KẾ/CẢI TIẾN)
+
+Tham khảo [be-delusional](https://github.com/DannyMac180/skills/blob/main/be-delusional/SKILL.md). Đây là phương pháp nâng chất lượng mục tiêu trước khi code, **không phải quyền tự mở rộng phạm vi hoặc suy diễn kết quả**.
+
+**PHẢI** áp dụng khi nghiên cứu phương án, thiết kế tính năng mới, tối ưu hiệu năng/độ tin cậy, xử lý lỗi có tính hệ thống hoặc khi người dùng yêu cầu cải tiến sâu. Trước khi đề xuất, đối chiếu baseline, luồng thực tế, lịch sử lỗi, dữ liệu đo và test hiện có trong phạm vi liên quan. Thực hiện bốn bước:
+
+1. **Giới hạn hiện tại:** xác định mục tiêu quá thấp hoặc cách sửa cục bộ có thể bỏ sót nguyên nhân gốc, nêu bằng chứng và chỉ rõ điều chưa biết.
+2. **Nâng mục tiêu trên cùng trục:** chọn mục tiêu cụ thể, đo được; xem xét cải thiện 10–100 lần nếu có cơ sở, loại bỏ đáng kể độ phức tạp/phụ thuộc không cần thiết, hệ thống hóa ca lỗi liên quan thành test hồi quy, hoặc kiểm chứng đầy đủ các bất biến và tìm phản ví dụ. Không thêm chức năng ngoài yêu cầu; không đặt chỉ tiêu số tùy tiện.
+3. **Bất biến bắt buộc:** xác định những hành vi, dữ liệu/schema, Geometry, XData/XRecord, UI, bảo mật, CAD target, tương thích và quy trình đang đúng phải được bảo toàn theo phạm vi. Không đánh đổi các bất biến hoặc bỏ cổng kiểm thử để đạt chỉ tiêu.
+4. **Chuẩn bằng chứng:** chốt baseline, phép đo, ca thử, expected/actual và điều kiện PASS trước khi sửa. Nếu mục tiêu cao nhất không khả thi, chứng minh giới hạn thực tế bằng dữ liệu, phép thử hoặc phân tích có thể kiểm tra; báo kết quả đạt thực tế và phần chưa xác minh, không tạo PASS giả.
+
+**Đầu ra:** mục tiêu đề xuất → baseline → bất biến → tiêu chí kiểm chứng → giới hạn khả thi. Khi đề xuất làm thay đổi mục tiêu, phạm vi hoặc kiến trúc đã được giao, trình bày lại yêu cầu và dừng để người dùng duyệt trước khi code theo STD-01. Nếu mục tiêu/phạm vi đã được duyệt và không thay đổi, tiếp tục quy trình hiện hành, không yêu cầu duyệt lại vô ích.
+
+**Ngoại lệ:** sửa cơ học, lỗi đơn lẻ đã rõ nguyên nhân hoặc bản vá cần thay đổi tối thiểu vẫn thực hiện mục 2–5 và AI-14–AI-18; AI-19 ghi N/A kèm lý do nếu không cần nâng mục tiêu. Không áp dụng hồi tố toàn bộ codebase. Bằng chứng AI-19 dùng chung với AI-07/14/16, không tạo bộ báo cáo QA trùng lặp.
 
 ## 3. SIMPLICITY FIRST — Đơn giản trước tiên
 
@@ -114,7 +129,7 @@ Các cổng dưới đây bổ sung cho mục 2–5 và STD-01/15/16/17, áp d�
 | Bước | Công việc | Cổng kiểm chứng |
 |---|---|---|
 | 1. Hiểu | Đọc đúng baseline, yêu cầu, quy ước và giới hạn | Không còn giả định trọng yếu chưa giải quyết |
-| 2. Định mục tiêu | Viết tiêu chí đạt và bộ ca kiểm tra tối thiểu | Có expected/actual có thể so sánh |
+| 2. Định mục tiêu | Áp dụng AI-19 khi phù hợp; viết tiêu chí đạt và bộ ca kiểm tra tối thiểu | Có baseline, bất biến và expected/actual có thể so sánh |
 | 3. Chọn phương án | Đề xuất cách đơn giản, ít đụng chạm nhất | Không thêm chức năng ngoài phạm vi |
 | 4. Thực hiện | Chỉ sửa phần được giao sau khi được cho phép | Từng dòng diff có lý do |
 | 5. Kiểm tra | Rà soát riêng, kiểm thử ca lỗi/biên/hồi quy và chạy lại kiểm tra sau lần sửa cuối | PASS/FAIL/NotVerified có bằng chứng trên nguồn cuối cùng |
@@ -144,6 +159,7 @@ Các cổng dưới đây bổ sung cho mục 2–5 và STD-01/15/16/17, áp d�
 | AI-16 | Ma trận ca hợp lệ, không hợp lệ, biên, gián đoạn và hồi quy theo phạm vi | Expected/actual/status/bằng chứng/host từng ca |
 | AI-17 | Test lại các cổng bị ảnh hưởng sau lần sửa cuối trên đúng nguồn bàn giao | Log/đối chiếu nguồn cuối cùng, không dùng PASS cũ |
 | AI-18 | Chốt bàn giao có chứng cứ và phân biệt bản nguồn với bản đạt nghiệm thu | Phiên bản, diff, QA, KnownIssues, Build/Load/Runtime, trạng thái phát hành |
+| AI-19 | Nâng mục tiêu trên cùng trục khi thiết kế/cải tiến; bảo toàn bất biến, có chuẩn bằng chứng và giới hạn khả thi; không tự mở rộng phạm vi | Baseline, mục tiêu, bất biến, phép đo/test, giới hạn và phê duyệt khi cần; N/A có lý do |
 
 Kết quả sử dụng `PASS`, `FAIL`, `NotVerified` hoặc `N/A` theo điều kiện áp dụng, có lý do/bằng chứng. Việc đọc hoặc bổ sung quy ước này **không có nghĩa phần mềm đã đạt chuẩn**.
 
@@ -151,7 +167,7 @@ Kết quả sử dụng `PASS`, `FAIL`, `NotVerified` hoặc `N/A` theo điều 
 
 - **STD-01:** quy trình, quyền sửa mã, baseline và phiên bản.
 - **STD-02–15:** hợp đồng kiến trúc, nghiệp vụ CAD và an toàn theo tính năng.
-- **STD-16:** DataManifest, BuildInfo, ma trận QA và bằng chứng nghiệm thu; áp dụng các cổng STD-18/AI-01–AI-18 theo phạm vi.
+- **STD-16:** DataManifest, BuildInfo, ma trận QA và bằng chứng nghiệm thu; áp dụng các cổng STD-18/AI-01–AI-19 theo phạm vi.
 - **STD-17:** tự chọn baseline, tăng version phần mềm, quản lý ZIP/GitHub và ghi nhận nghiệm thu OK.
 
 **Hiệu lực:** từ bản bộ quy ước **V1.13**. Chỉ bổ sung quy tắc làm việc với AI; không tự thay đổi code hoặc tăng version của add-in CAD.
