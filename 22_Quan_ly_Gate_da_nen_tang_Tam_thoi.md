@@ -1,9 +1,9 @@
 # DCAD-STD-22 — Quản lý Gate đa nền tảng (Tạm thời)
 
 **Mã quy ước:** 22  
-**Phiên bản:** 1.0  
+**Phiên bản:** 1.1  
 **Ngày ghi nhận:** 02/12/2026  
-**Trạng thái:** Đặc tả tạm thời đã thống nhất trong trao đổi về Tab 3 của TidiDcad; chưa triển khai mã nguồn theo đặc tả này, chưa nghiệm thu.  
+**Trạng thái:** Đặc tả tạm thời đã thống nhất trong trao đổi về Tab 1, Tab 2 và Tab 3 của TidiDcad; chưa triển khai mã nguồn theo đặc tả này, chưa nghiệm thu.  
 **Quy ước liên quan:** STD-03, 04, 16, 17, 18, 20. STD-22 tạm thời không tự thay thế hợp đồng kỹ thuật đã duyệt của STD-20.
 
 ## 1. Phạm vi và kiến trúc
@@ -112,3 +112,65 @@ Thiết kế đề xuất cần kiểm chứng: Gate và Client chứa public tr
 - Giữ cấu trúc V89 và chức năng ngoài phạm vi; rà diff từng file, không tự ý chặn Setup/Build đang hoạt động hoặc bỏ hồ sơ cũ. Đặt tên đúng STD-03/04/17. Các xung đột STD-03/04/16/20 về phạm vi đa nền tảng/hợp đồng phải xử lý rõ trước khi phát hành; không dùng STD-22 tạm thời để tự tuyên bố nghiệm thu.
 
 **Ghi nhận:** tài liệu này lưu thiết kế đã thống nhất ngày 02/12/2026. Chưa phải xác nhận 25 nút đã chạy, chưa có Gate DLL chung được nghiệm thu, chưa sửa mã nguồn hoặc cập nhật các quy ước chính thức khác trong lần ghi nhận này.
+
+## 6. Tab 1 — Quản lý công cụ (đã thống nhất 02/12/2026)
+
+Giữ nguyên chức năng và dữ liệu hiện hành, không thiết kế lại Tab 1 ngoài phạm vi chuyển chức năng sang Tab 3. Không tạo ToolId/Feature riêng theo nền tảng. Các tab đọc chung danh mục công cụ.
+
+| Điều khiển | Chức năng giữ nguyên |
+|---|---|
+| Đăng ký | Đăng ký công cụ và cấp ToolId theo cơ chế hiện hành. |
+| Đang quản lý / Đã xóa | Xem danh sách đang hoạt động và lịch sử xóa. |
+| Quản lý tính năng | Quản lý Feature thuộc công cụ được chọn. |
+| Sửa ghi chú | Cập nhật ghi chú, không đổi danh tính công cụ. |
+| Xóa đăng ký | Xử lý xóa theo cơ chế hiện hành và bảo lưu lịch sử. |
+| Xem chi tiết | Xem hồ sơ/lịch sử tương ứng. |
+| Đăng ký tính năng | Cấp Feature ID theo ToolId và cơ chế hiện hành. |
+| Xóa tính năng | Xóa mềm, giữ lịch sử. |
+| Đang sử dụng / Đã xóa (Feature) | Chuyển danh sách tính năng. |
+| Xóa hoàn toàn | Giữ chức năng hiện hành theo quyết định chủ dự án, không nới lỏng xác nhận/cảnh báo. |
+
+Chuyển “Nền tảng và phiên bản” và “Xuất bộ tích hợp” sang Tab 3; không còn hai vị trí quản lý/xuất trùng. Giữ database, ID, Feature và lịch sử. Rủi ro còn tồn tại: tái sử dụng Feature ID sau xóa hoàn toàn có thể trùng quyền License offline đã phát hành; phải đánh giá và báo cáo trước nghiệm thu, không tự ý bỏ nút hoặc thay chính sách cấp mã.
+
+## 7. Tab 2 — Quản lý khách hàng (đã thống nhất 02/12/2026)
+
+### 7.1. Chức năng và phạm vi
+
+Giữ 13 chức năng chính của Tab 2, điều chỉnh luồng thêm/sửa cho tự nhiên; không thêm nghiệp vụ cấp phép mới. Thay thao tác “Lưu hồ sơ” tại màn hình chính bằng “Sửa KH” mở hộp thoại có Lưu/Hủy; “Lưu tên máy” thành “Sửa tên máy” có xác nhận. Giữ cấu trúc dữ liệu, ID, mã nhận diện máy, file .dreq, Licensecc, lịch sử, quyền và dữ liệu khách hàng.
+
+| Nút chính | Chức năng |
+|---|---|
+| Thêm KH | Mở hộp thoại độc lập, nhập tên và ghi chú/liên hệ; cấp ID khi lưu thành công. |
+| Sửa KH | Chọn đúng khách hàng, mở hộp thoại sửa; cố định ID trong suốt phiên sửa. |
+| Ngừng sử dụng KH | Chặn cấp phép/xuất mới theo chính sách hiện hành; giữ lịch sử và cơ chế khôi phục. |
+| Thêm máy (.dreq) | Đăng ký máy cho đúng khách hàng đã chọn, chưa cấp License. |
+| Sửa tên máy | Sửa tên hiển thị của máy, không đổi mã nhận diện. |
+| Ngừng sử dụng máy | Chặn cấp phép/xuất mới cho máy, giữ lịch sử. |
+| Đăng ký lại máy | Cập nhật nhận diện theo quy trình hiện hành, giữ ID và lịch sử; cần cấp License mới khi nhận diện thay đổi. |
+| Làm mới | Nạp dữ liệu, giữ bộ lọc và lựa chọn hợp lệ. |
+| Chuẩn bị cấp phép | Chuyển sang Tab 5, chọn đúng khách hàng/máy khi người dùng yêu cầu; bảo vệ dữ liệu đang soạn. |
+| Xuất dữ liệu DCAD | Chọn nền tảng và máy; dùng đúng Gate, Add-in, Runtime và License theo quyền; giữ nguyên tắc mỗi máy một ZIP. |
+| Lịch sử ZIP | Xem lịch sử xuất, nền tảng, hash, trạng thái và đường dẫn. |
+| Lịch sử sửa đổi | Xem lịch sử hồ sơ khách hàng/máy. |
+| Quản lý / Lịch sử | Menu quản lý bổ sung, không lặp hai mục lịch sử đã có nút riêng. |
+
+Menu còn 6 mục: Nguồn Runtime chuẩn; Xóa khách hàng chưa phát hành; Xóa máy chưa phát hành; Hiển thị tất cả; Đang sử dụng; Ngừng sử dụng. Giữ điều kiện xóa và dấu vết hiện hành. Ngừng sử dụng không đồng nghĩa thu hồi ngay License offline đã cấp.
+
+### 7.2. Luồng thao tác bình thường
+
+- Thêm KH → hộp thoại riêng (Tên khách hàng bắt buộc, Ghi chú/Liên hệ tùy chọn, mã tự cấp khi lưu, Lưu/Hủy). Bấm Lưu kiểm tra tên, trùng lặp, điều kiện lưu; ghi dữ liệu và tạo thư mục nhất quán; đóng hộp thoại, tự chọn đúng khách hàng mới để thêm máy. Hủy/ESC không ghi dữ liệu hoặc tiêu thụ ID. Lỗi lưu phải báo rõ nguyên nhân và giữ nội dung nhập.
+- Sửa KH → chọn khách hàng → Sửa → hộp thoại nạp dữ liệu đúng ID → Lưu/Hủy. Không dùng biến trạng thái thêm/sửa có thể đổi ngoài ý muốn khi click bảng; không để thao tác chọn dòng ghi hoặc mất dữ liệu.
+- Chọn khách hàng chỉ hiển thị hồ sơ và danh sách máy tương ứng; chọn máy chỉ cập nhật thông tin/lịch sử liên quan. Tách thao tác chọn khỏi cấp phép, kiểm tra License hoặc chạy verifier tốn thời gian; chỉ đồng bộ sang Tab 5 khi người dùng chủ động chuẩn bị cấp phép.
+- Tìm kiếm/lọc không làm mất lựa chọn còn hợp lệ, nội dung đang nhập hoặc dựng lại bảng không cần thiết. Làm mới giữ bộ lọc và ID được chọn nếu còn hợp lệ. Không treo UI khi truy vấn dài.
+- Thêm/sửa máy phải gắn đúng CustomerId/MachineId; hủy không ghi dữ liệu. Trạng thái nút theo lựa chọn hợp lệ, không cho thao tác vào hồ sơ khác.
+- Bảo đảm tính nhất quán database/thư mục bằng cơ chế transaction kết hợp xử lý bù/phục hồi phù hợp; lỗi giữa chừng không tạo hồ sơ dở dang. Không thay schema hoặc đường dẫn ngoài phạm vi nếu chưa có chứng cứ và phương án migration.
+
+### 7.3. Đồng bộ nền tảng
+
+Đọc danh mục và hồ sơ nền tảng chung từ Tab 3. Nguồn Runtime và kho Gate/Add-in phải đúng nền tảng; không mặc định AutoCAD 2022, không hardcode chỉ .arx hoặc fallback sang kho khác. Lịch sử ZIP ghi nền tảng, đọc được dữ liệu cũ; giữ ID/License và lịch sử. Không tự ý đổi phạm vi Licensecc. Tab 2 vẫn giữ Xuất dữ liệu DCAD; tránh hai implementation khác nhau với Tab 5 bằng dịch vụ đóng gói dùng chung phù hợp.
+
+### 7.4. QA thao tác thực tế
+
+Kiểm thử UI Windows bằng thao tác người dùng (click, bàn phím, focus, ESC, chuyển tab), không chỉ gửi WM_COMMAND/SetWindowTextW. Thêm liên tiếp 10 KH; thêm/hủy; trùng tên; sửa/hủy; chọn liên tục KH/máy; tìm kiếm/làm mới; lưu thất bại và phục hồi; thêm máy ngay sau tạo KH; chuyển Tab 2/5 không mất dữ liệu đang soạn; xuất ZIP đúng nền tảng. Đối chiếu dữ liệu trước/sau, kiểm tra không đổi ID, không tạo hồ sơ thừa, không mất lịch sử, không nhầm khách hàng. Thực hiện đầy đủ STD-18; không tuyên bố PASS khi chưa có kết quả runtime.
+
+**Ghi nhận V1.1:** bổ sung quyết định giữ Tab 1 và chỉnh luồng Tab 2; giữ nguyên đặc tả Tab 3 (25 nút). Đây là yêu cầu triển khai, không phải kết quả sửa code hoặc nghiệm thu. Tab 4 và Tab 5 chưa chốt trong lần cập nhật này.
