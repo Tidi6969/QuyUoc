@@ -1,10 +1,10 @@
 # DCAD-STD-22 — Đồng bộ toàn hệ thống TidiDcad và Gate đa nền tảng (Tạm thời)
 
-**Phiên bản:** 1.2
-**Baseline triển khai:** TidiDcad-System V94 (chủ dự án xác nhận OK; không suy ra nghiệm thu mọi ca).
-**Phiên bản tiếp theo:** V95 nếu không có phiên bản đã lưu cao hơn, theo STD-17.
-**Trạng thái:** Kế hoạch tổng thể thay thế V1.1, chủ dự án giao triển khai. Không phải kết quả nghiệm thu.
-**Phạm vi:** 5 tab, các phụ thuộc trực tiếp và 12 vấn đề LK01–LK12 trong rà soát V94. STD-18 V1.3 áp dụng từng bước. STD-22 không tự thay thế hợp đồng STD-20 đã nghiệm thu.
+**Phiên bản:** 1.3
+**Baseline triển khai lần điều chỉnh này:** TidiDcad-System V97; giữ tiến độ hợp lệ của V94–V97.
+**Phiên bản tiếp theo:** V98 nếu không có phiên bản đã lưu cao hơn, theo STD-17.
+**Trạng thái:** Kế hoạch V1.2 được điều chỉnh phạm vi quản lý nền tảng theo yêu cầu ngày 03/12/2026. Không phải kết quả nghiệm thu.
+**Phạm vi:** 5 tab, các phụ thuộc trực tiếp và 12 vấn đề LK01–LK12 trong rà soát V94. STD-18 và STD-19 hiện hành áp dụng từng bước. STD-22 không tự thay thế hợp đồng STD-20 đã nghiệm thu.
 
 ## 1. Chuẩn hóa dữ liệu và liên kết
 
@@ -18,13 +18,13 @@
 | License | Tab 5 | Tab 2, Gate |
 | Lịch sử phát hành | Tab 2, 5 | Quản lý/tra cứu |
 
-Một nơi chịu trách nhiệm thay đổi mỗi dữ liệu; các nơi khác tham chiếu bằng ID ổn định. Không tạo database mới khi database hiện hành đủ. Đổi tên KH/máy/ghi chú/đường dẫn SDK không đổi ID, khóa hoặc lịch sử. Lưu danh sách Feature thực tế tại thời điểm ký theo từng phiên bản Add-in, không dùng danh mục hiện hành thay thế metadata đã ký. Phân biệt quyền cấp mới (Feature đang hoạt động) và kiểm tra tính toàn vẹn của bản ký cũ. Không tự đổi chính sách xóa hoàn toàn Feature; báo nguy cơ tái sử dụng ID (LK08, LK09).
+Một nơi chịu trách nhiệm thay đổi mỗi dữ liệu; các nơi khác tham chiếu bằng ID ổn định. Không tạo database mới khi database hiện hành đủ. Đổi tên KH/máy/ghi chú/tên hiển thị nền tảng không đổi ID, khóa hoặc lịch sử. Lưu danh sách Feature thực tế tại thời điểm ký theo từng phiên bản Add-in, không dùng danh mục hiện hành thay thế metadata đã ký. Phân biệt quyền cấp mới (Feature đang hoạt động) và kiểm tra tính toàn vẹn của bản ký cũ. Không tự đổi chính sách xóa hoàn toàn Feature; báo nguy cơ tái sử dụng ID (LK08, LK09).
 
 ## 2. Hoàn thiện nền tảng và Gate dùng chung (LK01–06, LK10–12)
 
 ### 2.1. Hồ sơ nền tảng
 
-Bắt buộc chọn SDK và file nhận diện phiên bản đáng tin cậy. Tự phân tích tên, năm, kiến trúc, API, bằng chứng nhận diện runtime; không nhập tay danh tính. Không dùng tên thư mục hay launcher làm căn cứ tin cậy. Lưu PlatformId ổn định, hồ sơ xác minh, khóa Gate/Add-in, kho Gate/Add-in/Runtime. Từ chối thiếu/mâu thuẫn/trùng/không phân biệt được phiên bản. Danh mục động, không giới hạn cứng 27. 27 SDK ban đầu: AutoCAD 2018–2027, GstarCAD 2020–2027, ZWCAD 2018–2026; không ZWCAD 2027. CSV chỉ là inventory, không là bằng chứng runtime. Kiểm chứng trên SDK/file nhận diện thật trước khi công bố hỗ trợ.
+Nền tảng là phạm vi danh tính ký Gate/Add-in và kho phát hành; không phải trình quản lý SDK CAD. Đăng ký thủ công mã/tên hiển thị, phiên bản, kiến trúc x64 và định dạng Add-in. Mã nền tảng, phiên bản, kiến trúc và định dạng là danh tính ổn định; sửa tên hiển thị không đổi ID, khóa, kho hoặc lịch sử. Kiểm tra trùng và dữ liệu không hợp lệ. Không yêu cầu SDK hay file nhận diện khi đăng ký/sửa hồ sơ; giữ dữ liệu SDK lịch sử nếu có, không sử dụng làm điều kiện ký. Danh mục động; 27 hồ sơ ban đầu giữ nguyên, không ZWCAD 2027. Nhập tay không xác nhận tương thích hoặc quyền ký. Hợp đồng nhận diện Host thực tế, hồ sơ ký bởi root, khóa riêng từng nền tảng và kiểm thử Gate/Client là các cổng độc lập trước ký/phát hành. SDK chỉ dùng tại quá trình build Add-in, không dùng để build/ký Gate hoặc xuất Integration. Không dùng tên thư mục, launcher hoặc PlatformId tự khai làm bằng chứng Host.
 
 ### 2.2. Gate chung và chuỗi tin cậy
 
@@ -64,9 +64,9 @@ Danh sách chọn nền tảng và danh sách chọn công cụ là hai điều 
 
 | ID | Nút | Chức năng/tác dụng |
 |---|---|---|
-| 01.1 | Thêm nền tảng | Bắt buộc chọn thư mục SDK và file nhận diện phiên bản. Phân tích, đối chiếu, tự xác định tên CAD, phiên bản, kiến trúc, API và hồ sơ nhận diện; kiểm tra trùng/mâu thuẫn trước khi đăng ký. |
-| 01.2 | Thông tin nền tảng | Hiển thị dữ liệu nhận diện, đường dẫn SDK, kiến trúc, phiên bản, thông tin khóa và trạng thái Gate của nền tảng đang chọn. |
-| 01.3 | Cập nhật thư viện | Phân tích lại SDK và dữ liệu nhận diện khi cập nhật; chỉ cập nhật hồ sơ đúng nền tảng đã xác nhận, giữ nguyên danh tính khóa, không tự chuyển sang phiên bản khác. |
+| 01.1 | Thêm nền tảng | Nhập mã/tên nền tảng, phiên bản, kiến trúc và định dạng Add-in; kiểm tra trùng và hợp lệ; không yêu cầu SDK. |
+| 01.2 | Thông tin nền tảng | Hiển thị định danh, định dạng, kiến trúc, phiên bản, thông tin khóa và trạng thái Gate/Client thực tế; phân biệt đã đăng ký và được phép ký. |
+| 01.3 | Sửa thông tin nền tảng | Sửa tên hiển thị, giữ nguyên danh tính và khóa; nếu đổi phiên bản, đăng ký hồ sơ riêng. Không chọn/cập nhật SDK. |
 
 Danh sách nền tảng áp dụng động, không giới hạn cứng 27 target. Phạm vi ban đầu theo CSV hiện có: AutoCAD 2018–2027, GstarCAD 2020–2027, ZWCAD 2018–2026. Không coi danh mục hoặc PREFLIGHT_OK là bằng chứng tương thích. Không đưa ZWCAD 2027 vào danh sách ban đầu.
 
@@ -114,7 +114,7 @@ AutoCAD 2022 cũng xuất hiện trong danh sách, quản lý như các nền t�
 |---|---|---|
 | 05.1 | Xuất bộ tích hợp | Chọn công cụ/Feature từ danh mục Tab 1 và nền tảng hiện hành; lấy đúng trust và hợp đồng, ký và xác minh ZIP tích hợp bằng danh tính Gate tương ứng. |
 
-Giữ 6 file: `ToolInfo.json`, `GateReleaseTrust.h`, `DcadLicenseGate.h`, `DcadGateClient.h`, `DcadGateClient.cpp`, `Integration.txt`. Không chứa private key, không yêu cầu sửa tay từng file, không xuất hồ sơ sai nền tảng. Hợp đồng mới phải được xác minh trước khi phát hành. Chuyển nút này khỏi Tab 1.
+Xuất Integration theo đường dẫn cố định tương đối từ TidiDcad `Platforms/<PlatformId>/Integration/<ToolId>/`, theo quy tắc V97; xác nhận nếu thay thế, chỉ công bố sau xác minh, tự mở thư mục khi thành công. Không cung cấp đường dẫn SDK do TidiDcad quản lý; trường ReferenceRoot cũ nếu còn để tương thích phải rỗng. Giữ 6 file: `ToolInfo.json`, `GateReleaseTrust.h`, `DcadLicenseGate.h`, `DcadGateClient.h`, `DcadGateClient.cpp`, `Integration.txt`. Không chứa private key, không yêu cầu sửa tay từng file, không xuất hồ sơ sai nền tảng. Hợp đồng mới phải được xác minh trước khi phát hành. Chuyển nút này khỏi Tab 1.
 
 #### 06 — Sao lưu và khôi phục (4 nút, toàn hệ thống)
 
@@ -193,7 +193,7 @@ Giữ cơ chế Licensecc, MachinePolicy 3, quyền Feature và thời hạn; kh
 | Thêm/đổi tên KH, máy; hủy/gián đoạn | Tab 5 đúng ID; không mất lịch sử, License; không hồ sơ dở |
 | Đăng ký lại máy | Cấp phép đúng nhận diện mới |
 | Thêm Tool/Feature | Tab 3/4/5 cập nhật; không phá chữ ký bản cũ |
-| Thêm/đổi nền tảng | Đồng bộ khóa/kho/SDK; từ chối thiếu/sai, trùng, launcher khác |
+| Thêm/đổi nền tảng | Đăng ký không SDK; đồng bộ danh tính, khóa, kho; từ chối thiếu/sai, trùng; xác minh Host độc lập |
 | Ký sai nền tảng, sai vai trò, DLL/metadata sửa | Từ chối |
 | Đổi mật khẩu, backup/restore | Giữ fingerprint; khôi phục giao dịch, không ghi đè nhầm |
 | Cập nhật Gate | Một DLL chung, bảo toàn bản cũ, Add-in tương thích |
@@ -201,12 +201,12 @@ Giữ cơ chế Licensecc, MachinePolicy 3, quyền Feature và thời hạn; kh
 | Xuất ZIP sai nền tảng/thiếu runtime | Từ chối, không xuất dở |
 | Gián đoạn công bố | Không mất bản chính thức |
 | UI | Đủ 25 nút Tab 3 và mọi nút liên quan ở các tab; click/focus/ESC thực tế; không nút giả |
-| 27 nền tảng và target mới | SDK thật, Build/Load/Runtime riêng; target tương thích mới không sửa code Gate |
+| 27 nền tảng và target mới | Đăng ký không SDK; Build Gate độc lập; Build Add-in/Load/Runtime riêng; target tương thích mới không sửa code Gate |
 
 Lập expected/actual/status/evidence/host cho từng ca; cả đúng, sai, biên, gián đoạn và hồi quy. Phân biệt PASS/FAIL/NotVerified/N/A. Không lấy test portable thay cho Windows/CAD. Rà LK01–LK12 riêng, không đánh dấu hoàn thành nếu chỉ có danh mục hoặc UI.
 
 ## 6. Rà soát STD-18 và bàn giao
 
-Mỗi bước 1–6 áp dụng AI-01–AI-19: đọc nguồn V94, yêu cầu, luồng, xác định mục tiêu/bất biến/phạm vi/ca thử; không sửa ngoài yêu cầu; viết code tối thiểu; review riêng diff; QA; nếu lỗi truy nguyên, sửa, chạy lại các cổng bị ảnh hưởng trên nguồn cuối cho đến khi đạt. AI-19 nâng mục tiêu trên cùng trục, không mở rộng phạm vi. Không quay về V89/V91/V92. Bảo toàn Licensecc, MachinePolicy 3, ToolId/Feature, KH/máy/License, danh tính AutoCAD 2022, bảo mật, cấu trúc, Setup, Build CMD và chức năng ngoài phạm vi. Báo lỗi ngoài phạm vi, không tự sửa. Cổng AI-18 bắt buộc: baseline, version, danh sách file/diff, expected/actual, log, KnownIssues, Build/Load/Runtime từng target. Không phát hành như bản đạt khi FAIL; nếu thiếu môi trường chỉ được giao nguồn kiểm thử có trạng thái rõ. Bắt buộc gửi ZIP mới đúng tên `TidiDcad-System-V<version>.zip`, không hậu tố tự đặt, không dùng Setup cũ giả thành phẩm. Đối chiếu đủ mục tiêu 5 tab, Gate chung, dữ liệu và QA trước bàn giao. Không sửa các quy ước chính thức khác trong lần thay thế tài liệu này.
+Mỗi bước 1–6 áp dụng AI-01–AI-19: đọc baseline thực tế (V97 lần điều chỉnh này), yêu cầu, luồng, xác định mục tiêu/bất biến/phạm vi/ca thử; không sửa ngoài yêu cầu; viết code tối thiểu; review riêng diff; QA; nếu lỗi truy nguyên, sửa, chạy lại các cổng bị ảnh hưởng trên nguồn cuối cho đến khi đạt. AI-19 nâng mục tiêu trên cùng trục, không mở rộng phạm vi. Không quay về V89/V91/V92. Bảo toàn Licensecc, MachinePolicy 3, ToolId/Feature, KH/máy/License, danh tính AutoCAD 2022, bảo mật, cấu trúc, Setup, Build CMD và chức năng ngoài phạm vi. Báo lỗi ngoài phạm vi, không tự sửa. Cổng AI-18 bắt buộc: baseline, version, danh sách file/diff, expected/actual, log, KnownIssues, Build/Load/Runtime từng target. Không phát hành như bản đạt khi FAIL; nếu thiếu môi trường chỉ được giao nguồn kiểm thử có trạng thái rõ. Bắt buộc gửi ZIP mới đúng tên `TidiDcad-System-V<version>.zip`, không hậu tố tự đặt, không dùng Setup cũ giả thành phẩm. Đối chiếu đủ mục tiêu 5 tab, Gate chung, dữ liệu và QA trước bàn giao. Không sửa các quy ước chính thức khác trong lần thay thế tài liệu này.
 
 **Trạng thái:** yêu cầu đã được giao triển khai; kết quả thực tế phải ghi bằng QA của phiên bản mới, không suy ra từ tài liệu.
