@@ -1,4 +1,6 @@
-# BỘ TIÊU CHUẨN DCAD — V1.28
+# BỘ TIÊU CHUẨN DCAD — V1.29
+
+Cập nhật trực tuyến 03/12/2026 — [STD-19 V1.1](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md): xác minh fork [Tidi6969/graphify](https://github.com/Tidi6969/graphify), nhánh DCAD-v0.9.125 và commit/tree trùng upstream; GR01 PASS phạm vi cây nguồn. Quy định lấy nguồn từ kho DCAD và chuẩn bị wheelhouse/cài offline; GR02–GR08 vẫn NotVerified. [STD-18 V1.5](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) chỉ cập nhật tham chiếu STD-19 để luôn trỏ bản hiện hành, không đổi quy trình AI/QA. Không sửa/build phần mềm; ZIP tổng V1.17 giữ nguyên.
 
 Cập nhật trực tuyến 03/12/2026 — [STD-19 V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md): tái sử dụng số 19 cho phân tích mã nguồn bằng Graphifyy; không khôi phục quy ước bản quyền cũ. [STD-18 V1.4](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) bổ sung mục 2.2 bắt buộc thực hiện trước/sau sửa code. Pin upstream v0.9.125; fork DCAD và QA công cụ NotVerified. Không sửa/build phần mềm; ZIP tổng V1.17 giữ nguyên.
 
@@ -74,8 +76,8 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 | 15 | [Xử lý lỗi và HARD STOP](15_Xu_ly_loi_va_HARD_STOP.md) | Bắt buộc |
 | 16 | [QA mã nguồn, Build, kiểm thử và nghiệm thu](16_DataManifest_BuildInfo_va_QA.md) | Bắt buộc |
 | 17 | [Autoupdate — Tự động build, đồng bộ GitHub và ghi nhận xác nhận OK](17_Autoupdate.md) | Bắt buộc khi cập nhật GitHub hoặc người dùng xác nhận phiên bản OK |
-| 18 | [Nguyên tắc AI lập trình theo Karpathy — V1.4](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code; AI-19 khi thiết kế/cải tiến |
-| 19 | [Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy — V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) | Bắt buộc theo STD-18; QA công cụ chưa nghiệm thu |
+| 18 | [Nguyên tắc AI lập trình theo Karpathy — V1.5](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code; AI-19 khi thiết kế/cải tiến |
+| 19 | [Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy — V1.1](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) | Bắt buộc theo STD-18; GR01 PASS; GR02–GR08 NotVerified |
 | 20 | [Bàn giao Key và tích hợp bản quyền Add-in DCAD](20_Quy_uoc_ban_giao_key_Addin.md) | Bắt buộc khi bàn giao bộ tích hợp và tích hợp Add-in theo hợp đồng đã xác nhận |
 | 20.1 | [Mã hóa chống dịch ngược (Tạm thời)](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Nghiên cứu/phát triển; chưa áp dụng production |
 

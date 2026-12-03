@@ -1,7 +1,7 @@
 # DCAD-STD-18 — Quy tắc AI lập trình theo 4 nguyên tắc Karpathy
 
 **Mã quy ước:** 18  
-**Phiên bản:** 1.4  
+**Phiên bản:** 1.5  
 **Ngày cập nhật:** 03/12/2026  
 **Mức áp dụng:** BẮT BUỘC với mọi yêu cầu AI phân tích, viết, sửa, gỡ lỗi hoặc rà soát mã nguồn của DCAD.  
 **Nguồn tham khảo:** https://github.com/multica-ai/andrej-karpathy-skills (MIT), dự án diễn giải các nhận xét của Andrej Karpathy về lỗi thường gặp của AI khi viết code. Nội dung dưới đây được điều chỉnh cho hệ thống DCAD, không sao chép toàn bộ tài liệu gốc.
@@ -42,7 +42,7 @@ Tham khảo [be-delusional](https://github.com/DannyMac180/skills/blob/main/be-d
 
 ### 2.2. PHÂN TÍCH SƠ ĐỒ MÃ NGUỒN BẰNG GRAPHIFYY (BẮT BUỘC)
 
-Thực hiện [STD-19 V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) khi khảo sát, thiết kế, viết, sửa hoặc rà soát source: tạo/xác minh đồ thị đúng baseline trước khi sửa (AI-14), dùng graph để khoanh tác động và đọc source xác minh, cập nhật và đối chiếu graph trên nguồn cuối sau khi sửa (AI-15/17). Ghi điểm mù, bằng chứng và trạng thái vào hồ sơ QA hiện có; không thay thế Build/Load/Runtime hoặc tự gán PASS. Trường hợp thiếu công cụ hoặc không thể quét, xử lý theo STD-19 và AI-18; không tự mở rộng phạm vi. Trường hợp không áp dụng ghi N/A có lý do.
+Thực hiện [STD-19](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) khi khảo sát, thiết kế, viết, sửa hoặc rà soát source: tạo/xác minh đồ thị đúng baseline trước khi sửa (AI-14), dùng graph để khoanh tác động và đọc source xác minh, cập nhật và đối chiếu graph trên nguồn cuối sau khi sửa (AI-15/17). Ghi điểm mù, bằng chứng và trạng thái vào hồ sơ QA hiện có; không thay thế Build/Load/Runtime hoặc tự gán PASS. Trường hợp thiếu công cụ hoặc không thể quét, xử lý theo STD-19 và AI-18; không tự mở rộng phạm vi. Trường hợp không áp dụng ghi N/A có lý do.
 
 ## 3. SIMPLICITY FIRST — Đơn giản trước tiên
 

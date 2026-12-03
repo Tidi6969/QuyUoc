@@ -1,4 +1,6 @@
-# QuyUoc — Bộ tiêu chuẩn DCAD V1.28 (trực tuyến)
+# QuyUoc — Bộ tiêu chuẩn DCAD V1.29 (trực tuyến)
+
+Cập nhật trực tuyến 03/12/2026 — [STD-19 V1.1](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md): xác minh fork [Tidi6969/graphify](https://github.com/Tidi6969/graphify), nhánh DCAD-v0.9.125 và commit/tree trùng upstream; GR01 PASS phạm vi cây nguồn. Quy định lấy nguồn từ kho DCAD và chuẩn bị wheelhouse/cài offline; GR02–GR08 vẫn NotVerified. [STD-18 V1.5](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) chỉ cập nhật tham chiếu STD-19 để luôn trỏ bản hiện hành, không đổi quy trình AI/QA. Không sửa/build phần mềm; ZIP tổng V1.17 giữ nguyên.
 
 Cập nhật trực tuyến 03/12/2026 — [STD-19 V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md): tái sử dụng số 19 cho phân tích mã nguồn bằng Graphifyy; không khôi phục quy ước bản quyền cũ. [STD-18 V1.4](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) bổ sung mục 2.2 bắt buộc thực hiện trước/sau sửa code. Pin upstream v0.9.125; fork DCAD và QA công cụ NotVerified. Không sửa/build phần mềm; ZIP tổng V1.17 giữ nguyên.
 
@@ -36,7 +38,7 @@ Tài liệu trực tuyến cập nhật 19/11/2026 (Reference và tên output kh
 - [ZIP bộ quy ước V1.17](Releases/V1.17/QuyUoc-V1.17.zip). Tên file Markdown hiện có được giữ để bảo toàn URL; phiên bản hiệu lực nằm trong nội dung.
 - Lần cập nhật này chỉ sửa tài liệu, không sửa hoặc build lại phần mềm CAD. Bản tài liệu trước có thể xem trong lịch sử Git; các ZIP tài liệu đã lưu được giữ nguyên.
 - **STD-12 v1.6:** chuẩn MASTER XData dựa trên Dtscr1 V84 cho Drestore; giữ DPunch V381 trong nhánh reader legacy. [Chi tiết quy ước 12](12_Ghi_doc_XData_va_XRecord.md).
-- **STD-19:** [Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md). Quy ước bản quyền số 19 cũ đã rút ngày 17/11/2026, chỉ còn trong lịch sử Git.
+- **STD-19:** [Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy V1.1](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md). Quy ước bản quyền số 19 cũ đã rút ngày 17/11/2026, chỉ còn trong lịch sử Git.
 - **DCAD-UI-CONTRACT-001 (13A):** Chuẩn đồng bộ Form/Control ID, JSON schema 2 và adapter C#/C++ khi tích hợp DCAD UI Studio. [Quy ước 13A](13A_DCAD_UI_Contract_CSharp_CPP.md).
 - **STD-18:** AI suy nghĩ trước khi code, ưu tiên đơn giản, sửa tối thiểu và kiểm chứng theo mục tiêu. [Chi tiết quy ước 18](18_Karpathy_Guidelines_cho_AI_lap_trinh.md).
 - Bản V1.14 chỉ bổ sung/sửa tài liệu; giữ nguyên ZIP V1.13 và lịch sử trước đó. Không sửa hoặc build lại phần mềm CAD.
