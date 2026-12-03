@@ -1,4 +1,6 @@
-# BỘ TIÊU CHUẨN DCAD — V1.27
+# BỘ TIÊU CHUẨN DCAD — V1.28
+
+Cập nhật trực tuyến 03/12/2026 — [STD-19 V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md): tái sử dụng số 19 cho phân tích mã nguồn bằng Graphifyy; không khôi phục quy ước bản quyền cũ. [STD-18 V1.4](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) bổ sung mục 2.2 bắt buộc thực hiện trước/sau sửa code. Pin upstream v0.9.125; fork DCAD và QA công cụ NotVerified. Không sửa/build phần mềm; ZIP tổng V1.17 giữ nguyên.
 
 Cập nhật trực tuyến 01/12/2026 — [STD-18 V1.3](18_Karpathy_Guidelines_cho_AI_lap_trinh.md): bổ sung mục 2.1 / AI-19 nâng mục tiêu có kiểm chứng theo be-delusional, bảo toàn bất biến, xác định chuẩn bằng chứng và giới hạn khả thi trước khi code; áp dụng thiết kế/cải tiến, không ép nâng mục tiêu với bản vá nhỏ. Giữ bốn nguyên tắc Karpathy, quyền sửa, phạm vi và các cổng QA hiện hành; [STD-16 V1.23](16_DataManifest_BuildInfo_va_QA.md) chỉ đồng bộ tham chiếu AI-01–AI-19, giữ nguyên QA kỹ thuật. Không sửa/build phần mềm, ZIP tổng V1.17 giữ nguyên.
 
@@ -72,7 +74,8 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 | 15 | [Xử lý lỗi và HARD STOP](15_Xu_ly_loi_va_HARD_STOP.md) | Bắt buộc |
 | 16 | [QA mã nguồn, Build, kiểm thử và nghiệm thu](16_DataManifest_BuildInfo_va_QA.md) | Bắt buộc |
 | 17 | [Autoupdate — Tự động build, đồng bộ GitHub và ghi nhận xác nhận OK](17_Autoupdate.md) | Bắt buộc khi cập nhật GitHub hoặc người dùng xác nhận phiên bản OK |
-| 18 | [Nguyên tắc AI lập trình theo Karpathy — V1.3](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code; AI-19 khi thiết kế/cải tiến |
+| 18 | [Nguyên tắc AI lập trình theo Karpathy — V1.4](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code; AI-19 khi thiết kế/cải tiến |
+| 19 | [Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy — V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) | Bắt buộc theo STD-18; QA công cụ chưa nghiệm thu |
 | 20 | [Bàn giao Key và tích hợp bản quyền Add-in DCAD](20_Quy_uoc_ban_giao_key_Addin.md) | Bắt buộc khi bàn giao bộ tích hợp và tích hợp Add-in theo hợp đồng đã xác nhận |
 | 20.1 | [Mã hóa chống dịch ngược (Tạm thời)](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Nghiên cứu/phát triển; chưa áp dụng production |
 

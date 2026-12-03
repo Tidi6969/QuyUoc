@@ -1,8 +1,8 @@
 # DCAD-STD-18 — Quy tắc AI lập trình theo 4 nguyên tắc Karpathy
 
 **Mã quy ước:** 18  
-**Phiên bản:** 1.3  
-**Ngày cập nhật:** 01/12/2026  
+**Phiên bản:** 1.4  
+**Ngày cập nhật:** 03/12/2026  
 **Mức áp dụng:** BẮT BUỘC với mọi yêu cầu AI phân tích, viết, sửa, gỡ lỗi hoặc rà soát mã nguồn của DCAD.  
 **Nguồn tham khảo:** https://github.com/multica-ai/andrej-karpathy-skills (MIT), dự án diễn giải các nhận xét của Andrej Karpathy về lỗi thường gặp của AI khi viết code. Nội dung dưới đây được điều chỉnh cho hệ thống DCAD, không sao chép toàn bộ tài liệu gốc.
 
@@ -39,6 +39,10 @@ Tham khảo [be-delusional](https://github.com/DannyMac180/skills/blob/main/be-d
 **Đầu ra:** mục tiêu đề xuất → baseline → bất biến → tiêu chí kiểm chứng → giới hạn khả thi. Khi đề xuất làm thay đổi mục tiêu, phạm vi hoặc kiến trúc đã được giao, trình bày lại yêu cầu và dừng để người dùng duyệt trước khi code theo STD-01. Nếu mục tiêu/phạm vi đã được duyệt và không thay đổi, tiếp tục quy trình hiện hành, không yêu cầu duyệt lại vô ích.
 
 **Ngoại lệ:** sửa cơ học, lỗi đơn lẻ đã rõ nguyên nhân hoặc bản vá cần thay đổi tối thiểu vẫn thực hiện mục 2–5 và AI-14–AI-18; AI-19 ghi N/A kèm lý do nếu không cần nâng mục tiêu. Không áp dụng hồi tố toàn bộ codebase. Bằng chứng AI-19 dùng chung với AI-07/14/16, không tạo bộ báo cáo QA trùng lặp.
+
+### 2.2. PHÂN TÍCH SƠ ĐỒ MÃ NGUỒN BẰNG GRAPHIFYY (BẮT BUỘC)
+
+Thực hiện [STD-19 V1.0](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) khi khảo sát, thiết kế, viết, sửa hoặc rà soát source: tạo/xác minh đồ thị đúng baseline trước khi sửa (AI-14), dùng graph để khoanh tác động và đọc source xác minh, cập nhật và đối chiếu graph trên nguồn cuối sau khi sửa (AI-15/17). Ghi điểm mù, bằng chứng và trạng thái vào hồ sơ QA hiện có; không thay thế Build/Load/Runtime hoặc tự gán PASS. Trường hợp thiếu công cụ hoặc không thể quét, xử lý theo STD-19 và AI-18; không tự mở rộng phạm vi. Trường hợp không áp dụng ghi N/A có lý do.
 
 ## 3. SIMPLICITY FIRST — Đơn giản trước tiên
 
@@ -169,5 +173,6 @@ Kết quả sử dụng `PASS`, `FAIL`, `NotVerified` hoặc `N/A` theo điều 
 - **STD-02–15:** hợp đồng kiến trúc, nghiệp vụ CAD và an toàn theo tính năng.
 - **STD-16:** DataManifest, BuildInfo, ma trận QA và bằng chứng nghiệm thu; áp dụng các cổng STD-18/AI-01–AI-19 theo phạm vi.
 - **STD-17:** tự chọn baseline, tăng version phần mềm, quản lý ZIP/GitHub và ghi nhận nghiệm thu OK.
+- **STD-19:** dùng Graphifyy thực tế để lập sơ đồ nguồn và đối chiếu tác động trước/sau; dùng chung evidence AI-14/15/17/18.
 
 **Hiệu lực:** từ bản bộ quy ước **V1.13**. Chỉ bổ sung quy tắc làm việc với AI; không tự thay đổi code hoặc tăng version của add-in CAD.
