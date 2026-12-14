@@ -20,9 +20,9 @@
 
 | CAD | Đường dẫn trên máy build |
 |---|---|
-| AutoCAD 2022 | `D:\000\Reference\Autocad 2022` |
-| AutoCAD 2025 | `D:\000\Reference\Autocad 2025` |
-| GstarCAD 2027 | `D:\000\Reference\GstarCAD 2027` |
+| AutoCAD 2022 | `D:\000\Dependencies\Reference\Autocad 2022` |
+| AutoCAD 2025 | `D:\000\Dependencies\Reference\Autocad 2025` |
+| GstarCAD 2027 | `D:\000\Dependencies\Reference\GstarCAD 2027` |
 
 - Managed phải resolve chính xác các DLL CAD của đúng host dưới root đó (được tìm sâu), kiểm đủ file trước compiler và tránh copy DLL CAD vào runtime; SDK native áp dụng preflight phía dưới. Không trộn host, không tự động fallback sang root khác. Override chỉ khi khai báo rõ và ghi log đường dẫn thực.
 
@@ -172,11 +172,11 @@ endlocal & exit /b %BUILD_EXIT_CODE%
 
 **Hợp đồng:** `DCAD-NATIVE-REFERENCE-001`. Áp dụng SDK native khi biên dịch trên Windows, không thay cơ chế Support File Search Path runtime của STD-05.
 
-1. **Root tham chiếu mặc định:** `D:\000\Reference\Autocad 2022`, `D:\000\Reference\Autocad 2025`, `D:\000\Reference\GstarCAD 2027`; có thể cấu hình lại root một cách tường minh tại máy build. Không dùng các root này làm DataManifest/DIRECT runtime.
+1. **Root tham chiếu mặc định:** `D:\000\Dependencies\Reference\Autocad 2022`, `D:\000\Dependencies\Reference\Autocad 2025`, `D:\000\Dependencies\Reference\GstarCAD 2027`; có thể cấu hình lại root một cách tường minh tại máy build. Không dùng các root này làm DataManifest/DIRECT runtime.
 2. **Tìm sâu:** quét đệ quy toàn bộ thư mục con trong đúng vùng CAD; nhận diện *gốc SDK* theo cấu trúc nhà phát hành (như `inc/arx.props`, `lib-x64`; với GRX thêm `inc`, `arx/inc`). Không giới hạn tầng. Không thêm bừa tất cả thư mục header vào include path, không làm phẳng cấu trúc.
 3. **Kiểm tra trước compiler:** kiểm đủ các CAD target được giao trước khi biên dịch bất kỳ target nào. Kiểm file header được source dùng trực tiếp, file `.props` và `.lib` mà project và các props import cần; báo thiếu/không rỗng bằng `[MISSING]` kèm host, tên file, thư mục dự kiến. Có lỗi: `BUILD ALL: FAIL`, chưa gọi MSBuild, không thay đầu ra đã công bố.
 4. **Trùng tên không bảo đảm trùng nội dung:** khi có nhiều gốc SDK đầy đủ, so SHA-256 các file bắt buộc (ví dụ `rxapi.lib`); đồng nhất có thể chọn ổn định, khác nhau phải báo `[CONFLICT]` và dừng để người dùng xác nhận nguồn. Không chọn ngẫu nhiên hoặc trộn file.
-5. **ZIP nguồn nhẹ:** được phép không chép SDK vào gói nguồn nếu đã khai báo Reference dùng chung, có script preflight/hướng dẫn và ghi build `NotVerified` trước khi chạy Windows. Không dùng SDK từ CAD khác hay file giả để chữa lỗi.
+5. **ZIP nguồn nhẹ:** bắt buộc không chép SDK vào gói nguồn nếu đã khai báo Reference dùng chung, có script preflight/hướng dẫn và ghi build `NotVerified` trước khi chạy Windows. Không dùng SDK từ CAD khác hay file giả để chữa lỗi.
 6. **Build các target:** sau preflight PASS, `Build_All.cmd` gọi đủ các nhánh ARX/GRX thuộc phạm vi, liên tục không `pause` ở script con. Log/exit code từng host độc lập; chỉ publish output native mới vào `Dprogram/<Host>/` khi mọi host PASS. Không gộp file cùng basename từ hai host vào `DProgram` runtime. Không đổi Geometry/XData/UI để sửa đường dẫn.
 7. **Phân biệt chứng cứ:** Reference preflight PASS ≠ build PASS ≠ APPLOAD/runtime PASS. QA theo STD-16/17/18.
 
@@ -187,3 +187,12 @@ endlocal & exit /b %BUILD_EXIT_CODE%
 - Cả `Build_All.cmd` và `Build_Release.cmd` phải giữ basename ứng dụng, không thêm `C22`, `C25`, `G27` hay biến thể host; phần mở rộng `.dll`, `.arx`, `.grx` theo công nghệ và CAD đích.
 - **QA bắt buộc:** `ARTIFACT-H01` không còn tên output có suffix trong project/script/manifest; `ARTIFACT-H02` hai binary khác host cùng tên không ghi đè; `ARTIFACT-H03` runtime nạp đúng host; `REF-M01` managed resolve đúng Reference root theo CAD và không fallback sai host.
 - Không thay đổi hợp đồng màu CMD, pause, log, mã lỗi, preflight hoặc cổng phát hành hiện có.
+
+
+## Cập nhật 14/12/2026 — Reference tập trung (bắt buộc, ưu tiên áp dụng)
+
+- Root duy nhất mặc định cho SDK managed và native: `D:\000\Dependencies\Reference\`.
+- Các thư mục con theo đúng tên: `Autocad 2022`, `Autocad 2024`, `Autocad 2025`, `Autocad 2026`, `Autocad 2027`, `GstarCAD 2027`, `ZWCAD 2023 SP2`, `ZWCAD 2024`, `ZWCAD 2025`. `APP` chứa `File tải về`, `Báo cáo`, `Log`, không dùng làm nguồn tham chiếu CAD.
+- Không tạo hoặc đóng gói thư mục Reference trong project/ZIP, kể cả thư mục rỗng; không commit bản sao SDK lên GitHub. Project và script build tự tìm đệ quy trong thư mục đúng host, đúng phiên bản, kiểm tra đủ bộ thư viện trước compiler, ghi đường dẫn đã resolve. Không trộn SDK hoặc fallback sang host khác; thiếu hoặc xung đột thì HARD STOP. DLL CAD managed đặt Private=False.
+- Danh sách thư mục SDK không tự mở rộng phạm vi target đã duyệt của dự án. Không thay đổi quy tắc runtime, dữ liệu hoặc bảo mật Key. Giữ các dependency riêng thực sự cần thiết không thuộc SDK CAD.
+- Quy định này thay thế mọi yêu cầu cũ về đóng gói hoặc giữ thư mục Reference rỗng và đường dẫn D:\000\Reference. QA chưa chạy thực tế phải ghi NotVerified.
