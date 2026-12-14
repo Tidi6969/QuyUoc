@@ -10,7 +10,6 @@
 <ProjectName>-AutoCAD2022-Vxxx/
 ├── bin/                 # DLL thành phẩm
 ├── log/                 # Nhật ký nhánh
-├── Reference/           # Tham chiếu đúng host
 ├── Runtime/             # Dữ liệu triển khai nguồn
 ├── icon/                # Tài nguyên ảnh/icon nguồn
 ├── Buildtime/           # lang.dat và tài nguyên nhúng
@@ -21,7 +20,7 @@
 └── <ProjectName>.csproj
 ```
 
-- Bảy thư mục `bin`, `log`, `Reference`, `Runtime`, `icon`, `Buildtime`, `Userdata` tuân theo cấu trúc phẳng đã chốt. Không đặt source trong các thư mục này.
+- Sáu thư mục `bin`, `log`, `Runtime`, `icon`, `Buildtime`, `Userdata` tuân theo cấu trúc phẳng đã chốt. Không đặt source trong các thư mục này.
 - `bin/<AssemblyNameHost>.dll` là đầu ra Release mới theo host; `<AssemblyNameHost>` phải kết thúc bằng hậu tố CAD tương ứng (`C22`, `C25`, `G27`), không dùng tên DLL chung không có hậu tố; không giữ DLL cũ để báo build thành công. Không để thư mục con `Debug`, `Release`, `x64`, `net48`, `net8` trong `bin`.
 - Với **AutoCAD**, `Reference` dùng ba DLL `accoremgd.dll`, `acdbmgd.dll`, `acmgd.dll` đúng đời CAD; đặt `Private=False`; không đưa ba DLL này vào `bin`/gói runtime.
 - Với **GstarCAD 2027**, sử dụng SDK và Reference của đúng GstarCAD 2027; không copy bộ tham chiếu Autodesk sang.
@@ -61,8 +60,8 @@ Mỗi module đặt **một tên gốc ổn định** cho `Module`, ZIP và thư
 | GstarCAD 2027 (chỉ sau duyệt) | `DProject-GstarCAD2027-Vn` | `DProjectG27.dll` | `Dprogram/DProjectG27.dll` |
 
 - **Không nhầm tên lệnh CAD** (`DPROJECT`) với tên DLL; tên lệnh không thay đổi khi DLL có hậu tố host.
-- Cấu trúc một nhánh bắt buộc đủ `bin`, `log`, `Reference`, `Runtime`, `icon`, `Buildtime`, `Userdata`, `src`, `Build_Release.cmd`, `.sln`, `.csproj`. Thư mục rỗng có thể được giữ bằng entry ZIP directory; không đặt DLL giả hoặc DLL build cũ để giữ thư mục.
-- `Reference` chỉ chứa thư viện đúng bản CAD nếu có quyền đóng gói; khi chưa có SDK thật, không thay bằng DLL dựng giả. Phần nguồn có thể kèm hướng dẫn lấy Reference, nhưng **Reference QA/Build/NETLOAD phải là NotVerified/FAIL đúng thực tế**, không gọi là PASS.
+- Cấu trúc một nhánh bắt buộc đủ `bin`, `log`, `Runtime`, `icon`, `Buildtime`, `Userdata`, `src`, `Build_Release.cmd`, `.sln`, `.csproj`. Thư mục rỗng có thể được giữ bằng entry ZIP directory; không đặt DLL giả hoặc DLL build cũ để giữ thư mục.
+- Không đóng gói thư mục Reference; SDK được resolve tại máy build. Reference QA/Build/NETLOAD phải phản ánh NotVerified/FAIL đúng thực tế.
 - Khi chỉ được duyệt AutoCAD 2022: **chỉ tạo một nhánh 2022**. Root `Build_All.cmd` và `Dprogram` chỉ xử lý `DProjectC22.dll`; không tạo nhánh hoặc DLL 2025/G27 trước khi được duyệt.
 
 ## Cổng QA cấu trúc và tên DLL trước khi phát hành
@@ -78,3 +77,12 @@ Mỗi module đặt **một tên gốc ổn định** cho `Module`, ZIP và thư
 - Kiểm tra cây file trong ZIP thực tế: chỉ có nhánh host đã duyệt, tên nhánh và version đúng; không lẫn Reference hoặc DLL của host khác.
 - Kiểm tra đồng thời cây thư mục, tên project, `.sln/.csproj`, target build, SDK/Reference, DLL, log và manifest. Không chấp nhận tình trạng xóa cây host ngoài phạm vi nhưng còn giữ cấu hình hoặc đầu ra phục vụ host đó.
 - Kiểm tra đầu ra DLL, cấu trúc thư mục phẳng và tài liệu runtime bằng kiểm tra nội dung ZIP; kết quả lưu trong biên bản DCAD-STD-16.
+
+
+## Cập nhật 14/12/2026 — Reference tập trung (bắt buộc, ưu tiên áp dụng)
+
+- Root duy nhất mặc định cho SDK managed và native: `D:\000\Dependencies\Reference\`.
+- Các thư mục con theo đúng tên: `Autocad 2022`, `Autocad 2024`, `Autocad 2025`, `Autocad 2026`, `Autocad 2027`, `GstarCAD 2027`, `ZWCAD 2023 SP2`, `ZWCAD 2024`, `ZWCAD 2025`. `APP` chứa `File tải về`, `Báo cáo`, `Log`, không dùng làm nguồn tham chiếu CAD.
+- Không tạo hoặc đóng gói thư mục Reference trong project/ZIP, kể cả thư mục rỗng; không commit bản sao SDK lên GitHub. Project và script build tự tìm đệ quy trong thư mục đúng host, đúng phiên bản, kiểm tra đủ bộ thư viện trước compiler, ghi đường dẫn đã resolve. Không trộn SDK hoặc fallback sang host khác; thiếu hoặc xung đột thì HARD STOP. DLL CAD managed đặt Private=False.
+- Danh sách thư mục SDK không tự mở rộng phạm vi target đã duyệt của dự án. Không thay đổi quy tắc runtime, dữ liệu hoặc bảo mật Key. Giữ các dependency riêng thực sự cần thiết không thuộc SDK CAD.
+- Quy định này thay thế mọi yêu cầu cũ về đóng gói hoặc giữ thư mục Reference rỗng và đường dẫn D:\000\Reference. QA chưa chạy thực tế phải ghi NotVerified.
