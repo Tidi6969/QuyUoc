@@ -1,9 +1,9 @@
 # DCAD-STD-05 — Support File Search Path và phân giải dữ liệu
 
-**Phiên bản:** 1.17  
-**Cập nhật:** 20/11/2026  
+**Phiên bản:** 1.18  
+**Cập nhật:** 18/12/2026  
 **Mức áp dụng:** Bắt buộc theo tài nguyên mà module sử dụng; Setup/QA kiểm theo phạm vi chức năng được triển khai  
-**Hợp đồng:** `DCAD-DATA-DIR-001` — DIRECT-only và phân giải theo phạm vi DataManifest
+**Hợp đồng:** `DCAD-DATA-DIR-001` — DIRECT-only, ưu tiên theo loại dữ liệu và phạm vi DataManifest
 
 ## 1. Phạm vi áp dụng và nguyên tắc
 
@@ -12,7 +12,7 @@ DCAD quy định năm **tên thư mục logic**: `DData`, `DUser`, `DProgram`, `
 1. **Module CAD:** chỉ xác định và kiểm tra những thư mục, tệp hoặc chương trình ngoài DWG mà module **thực sự sử dụng**, căn cứ `DataManifest` của module và chức năng đang thực hiện. Tài nguyên **bắt buộc** của module phải đạt kiểm tra trước khi sử dụng; thiếu tài nguyên không liên quan **không được gây `FATAL` hoặc ngăn lệnh chạy**.
 2. **Setup/QA cấp hệ thống:** xác định các chức năng/module được triển khai và tập tài nguyên cần dùng theo DataManifest; kiểm các DIRECT tương ứng, khả năng truy cập, xung đột và tệp bắt buộc. **Không bắt buộc đủ năm thư mục, cùng root, liền kề, đúng thứ tự hay ở cuối danh sách.** Không đánh lỗi vì thiếu thư mục không được dùng trong phạm vi cấu hình. Chọn thư mục cha chỉ phục vụ xem/lựa chọn, không tự đăng ký cha hoặc suy thư mục con khi runtime.
 
-`DIRECT-only` áp dụng như nhau ở cả hai cấp: chỉ đường dẫn **đăng ký trực tiếp**, có **tên thư mục cuối khớp tên logic** trong Support File Search Path của CAD/profile hiện hành mới hợp lệ. Sau chuẩn hóa dấu gạch cuối và so sánh Windows không phân biệt hoa/thường: `D:\A\DUser` và `E:\B\abc\DUser` hợp lệ cho DUser; `D:\A\DUser\abc` không hợp lệ vì tên cuối là `abc`. `DHelp` và `Dhelp` được nhận như cùng tên logic. Không suy ra thư mục con từ root/entry cha (`PARENT`), không suy ra thư mục anh em, không tìm đệ quy/quét ổ đĩa, không tự tạo thư mục logic và không chuyển sang đích dự phòng.
+`DIRECT-only` áp dụng như nhau ở cả hai cấp: chỉ đường dẫn **đăng ký trực tiếp**, có **tên thư mục cuối khớp tên logic** trong Support File Search Path của CAD/profile hiện hành mới hợp lệ. Sau chuẩn hóa dấu gạch cuối và so sánh Windows không phân biệt hoa/thường: `D:\A\DUser` và `E:\B\abc\DUser` hợp lệ cho DUser; `D:\A\DUser\abc` không hợp lệ vì tên cuối là `abc`. `DHelp` và `Dhelp` được nhận như cùng tên logic. Không suy ra thư mục con từ root/entry cha (`PARENT`), không suy ra thư mục anh em, không tìm đệ quy/quét ổ đĩa, không tự tạo thư mục logic, không tìm ngoài các DIRECT DCAD hợp lệ. Tìm dự phòng chỉ áp dụng cho dữ liệu được phép theo mục 4; không áp dụng cho đích ghi, bảo mật hoặc thư viện thực thi.
 
 Thao tác **chọn nguồn trong Setup** được phép liệt kê các thư mục con trực tiếp của thư mục do người dùng chọn, chỉ để hiển thị/lựa chọn; việc này **không** biến nguồn thành một entry DIRECT hay cho phép runtime phân giải PARENT.
 
@@ -22,9 +22,9 @@ Tệp nhúng assembly và XData/XRecord trong DWG không phải tài nguyên c�
 
 | Thư mục | Mục đích | Khi module phải kiểm tra |
 |---|---|---|
-| `DData` | Bảng dữ liệu kỹ thuật | Khi dùng tệp kỹ thuật từ DData |
-| `DUser` | Settings, Last Used, `Shared_data.Set`, log runtime | Khi đọc/ghi tệp tương ứng ở DUser |
-| `DProgram` | Ứng dụng phụ trợ và metadata runtime | Khi gọi/đọc tài nguyên DProgram |
+| `DData` | Dữ liệu cố định dùng chỉ đọc khi vận hành: danh mục kỹ thuật, thông số giao diện (`Theme.db`) | Khi cần dữ liệu thuộc loại này |
+| `DUser` | Dữ liệu thay đổi thường xuyên: settings, Last Used, `share_data.db`, log runtime; giấy phép `Dcad.lic` | Khi cần dữ liệu hoặc đích ghi tương ứng |
+| `DProgram` | Add-in, ứng dụng phụ trợ, DLL thực thi và metadata runtime | Khi gọi/đọc tài nguyên DProgram |
 | `DHelp` | Tài liệu trợ giúp | Khi truy cập trợ giúp ngoài DLL |
 | `Dicon` | Icon/ảnh ngoài DLL | Khi nạp tài nguyên ngoài DLL từ Dicon |
 | Thư mục nguồn (ví dụ `DCAD`) | Chỉ định nơi xem/lựa chọn các thư mục cần dùng | **Không phải entry bắt buộc; không tự thêm vào Support Path và không dùng làm PARENT/fallback** |
@@ -42,22 +42,22 @@ E:\UngDung\DProgram
 
 **Ưu tiên tìm kiếm:** Support Path có thứ tự và CAD có thể tìm tài nguyên theo thứ tự ấy. Vì vậy Dsetup cho phép di chuyển lên/xuống và xóa khỏi **phương án xem trước**. Trước khi ghi, cảnh báo khi thứ tự thay đổi hoặc khi xóa mục cũ; sao lưu, cập nhật riêng Support Path và đọc lại xác nhận. Không tự động sắp xếp lại chỉ để đạt một thứ tự ví dụ.
 
-**Phạm vi module:** Module CAD chỉ kiểm tra các tài nguyên thật sự cần dùng theo DataManifest. Nó không được yêu cầu đủ năm thư mục hoặc một thứ tự cụ thể khi chức năng chỉ cần một vài tài nguyên; với tài nguyên cần dùng, DIRECT-only và xử lý trùng khác đích vẫn bắt buộc.
+**Phạm vi module:** Module CAD chỉ kiểm tra các tài nguyên thật sự cần dùng theo DataManifest. Nó không được yêu cầu đủ năm thư mục hoặc một thứ tự cụ thể khi chức năng chỉ cần một vài tài nguyên; với tài nguyên cần dùng, DIRECT-only, ưu tiên và xử lý trùng theo mục 4 vẫn bắt buộc.
 
-**Hiệu lực:** STD-05 V1.12 thay các mô tả cũ bắt đủ năm/sáu entry, cùng root hoặc ở cuối danh sách. Tên cuối đường dẫn, phụ thuộc theo chức năng và DIRECT-only là yêu cầu; vị trí entry trong danh sách không phải yêu cầu nghiệm thu.
+**Hiệu lực:** STD-05 V1.12 thay các mô tả cũ bắt đủ năm/sáu entry, cùng root hoặc ở cuối danh sách. Tên cuối đường dẫn, phụ thuộc theo chức năng và DIRECT-only là yêu cầu; không ép vị trí entry trong danh sách. V1.18 bổ sung thứ tự phân giải file dữ liệu theo mục 4.
 
 ## 3. Hợp đồng DataManifest của module
 
 1. Mỗi module phải khai báo mọi **tài nguyên ngoài DWG thực sự sử dụng** trong `DataManifest`: tối thiểu `FileName/ResourceName`, `LogicalFolder`, `OwnerModule`, `Required`, `AccessMode`, `DefaultBehavior`; những trường nguồn/đích, version, schema/encoding áp dụng cho từng dạng tệp. `Required=true` là yêu cầu bắt buộc cho **chức năng dùng tài nguyên đó**, không suy rộng sang mọi module DCAD.
 2. Trước khi thực hiện chức năng, tạo tập phụ thuộc từ các mục `Required=true` và các phụ thuộc runtime bắt buộc được khai báo cho chức năng. **Chỉ phân giải thư mục chứa tài nguyên bắt buộc hoặc tài nguyên tùy chọn mà chức năng thực sự đang truy cập**. Tài nguyên tùy chọn (`Required=false`) chỉ được kiểm tra khi tính năng thực sự truy cập; thiếu tài nguyên tùy chọn không gây `FATAL` nếu `DefaultBehavior` có phương án được công bố.
-3. Không suy ra phụ thuộc vào năm thư mục từ việc module mang tên DCAD hoặc do Setup/QA đang kiểm nhiều module. Một module chỉ đọc `DUser\Shared_data.Set` không phải xác định `DData`, `DProgram`, `DHelp`, `Dicon` hay thư mục nguồn.
+3. Không suy ra phụ thuộc vào năm thư mục từ việc module mang tên DCAD hoặc do Setup/QA đang kiểm nhiều module. Ví dụ khi tìm được dữ liệu tại thư mục ưu tiên, không kiểm tra thư mục dự phòng; module dùng SQLite vẫn phải có runtime DProgram theo mục 8.
 4. Thiếu/không chính xác DataManifest là **lỗi tuân thủ/QA** cần hoàn thiện, không phải lý do để tự động bắt toàn bộ module kiểm tra năm đường dẫn. Không chế tạo mục file hoặc đường dẫn thay thế để bỏ qua manifest.
-5. `Shared_data.Set` (dòng 1, mã ngôn ngữ trong `[]` theo STD-07) bắt buộc với module **sử dụng cơ chế ngôn ngữ DCAD**. Các module không sử dụng tài nguyên này không phải đọc hoặc kiểm tra nó. Khi đã áp dụng, phải đọc trong `DUser` DIRECT; lỗi bắt buộc dẫn đến cảnh báo thiết lập lại và dừng **chức năng phụ thuộc**.
+5. Dữ liệu chung `share_data.db`, `Theme.db` áp dụng theo bảng và hợp đồng mục 4.1; chỉ khai báo/đọc tài nguyên thực sự cần theo tính năng. Không đọc `Shared_data.Set` làm nguồn thay thế cho DB.
 6. Lỗi ghi log thuộc DUser phải được thông báo trong CAD, không chuyển sang TEMP/AppData làm đích dự phòng. Log/job có hợp đồng vị trí riêng áp dụng mục 7. Nếu log chỉ là tài nguyên phụ trợ không bắt buộc cho nghiệp vụ thì lỗi log không được tạo `FATAL` giả; nếu DataManifest xác định log là điều kiện bắt buộc của chức năng thì thực hiện xử lý lỗi đúng mức đó.
 
 ### 3.1. Danh mục tấm (PlateCatalog) từ DData [THEO TÍNH NĂNG]
 
-- Khi module khai báo danh mục tấm DAT (ví dụ Dtscr2 dùng `tscr_plates.dat`), chỉ đọc file từ `DData` DIRECT theo DataManifest. Không lấy danh mục layer hiện có thay DAT, không ghi ngược file chỉ vì chọn tấm, không thay thế/ghi đè `Ti.dat` dùng chung; giữ thứ tự, mã hóa và nội dung DAT, xử lý EOF DOS `0x1A` nếu có.
+- Khi module khai báo danh mục tấm DAT (ví dụ Dtscr2 dùng `tscr_plates.dat`), ưu tiên đọc file từ `DData` DIRECT theo DataManifest và quy tắc mục 4. Không lấy danh mục layer hiện có thay DAT, không ghi ngược file chỉ vì chọn tấm, không thay thế/ghi đè `Ti.dat` dùng chung; giữ thứ tự, mã hóa và nội dung DAT, xử lý EOF DOS `0x1A` nếu có.
 - Tách `RawPlateCode` (nguyên chuỗi nguồn), `PlateCode` (mã đã chuẩn hóa dùng trong UI và bản vẽ), `LayerName` (layer đích theo STD-09). Với PlateCatalog có cú pháp ngoặc ngoài: `(UP)` → `UP`, `(UB)` → `UB`, `(PH_P)` → `PH_P`. Chỉ bỏ một cặp ngoặc `(` `)` bao trọn tên sau khi trim; không cắt `_P` thuộc tên gốc, không áp quy tắc bỏ ngoặc cho XData, tên file hoặc tất cả loại layer khác.
 - Hộp thoại chỉ hiển thị `UP`, `UB`, `PH`…; mã kỹ thuật không dịch. Bản ghi mã trống, ngoặc thiếu đối xứng hoặc hai bản ghi trùng nhau sau chuẩn hóa phải được báo lỗi dữ liệu, không tự bịa tên tấm khác.
 - QA: `(UP)` hiển thị `UP`, `(PH_P)` hiển thị `PH_P`; số lượng/thứ tự không đổi, DAT giữ nguyên byte, thiếu tài nguyên bắt buộc báo theo STD-05, khi vẽ dùng `PlateCode` đã chuẩn hóa theo STD-09.
@@ -66,12 +66,25 @@ E:\UngDung\DProgram
 
 1. Lấy danh sách **Support File Search Path của CAD/profile hiện hành**. AutoCAD 2022/2025 có thể dùng `ACADPREFIX` lấy trong CAD; GstarCAD 2027 dùng adapter host đã kiểm chứng. Không lấy biến môi trường Windows `ACAD`, thư mục DLL, current directory hay `%APPDATA%` làm đường dẫn dự phòng.
 2. Chuẩn hóa entry: đường dẫn tuyệt đối, dấu nháy/khoảng trắng bọc, dấu phân cách và gạch cuối; so sánh Windows không phân biệt hoa/thường. Giữ `SupportPathIndex` từ 1 theo thứ tự gốc; gộp entry trùng/alias hoặc junction đã chứng minh cùng thư mục vật lý.
-3. **Chỉ xét tên thư mục logic nằm trong tập phụ thuộc của chức năng**. Entry được chấp nhận khi thành phần cuối khớp chính xác tên thư mục logic (DIRECT). Không tìm `DUser`, `DData`... bên trong entry root/cha hoặc thư mục logic khác.
-4. Với từng thư mục **thuộc tập phụ thuộc**: đúng một DIRECT khác biệt, tồn tại và truy cập được → chọn; nhiều DIRECT khác đích → cảnh báo xung đột; không có DIRECT → cảnh báo chưa thiết lập; DIRECT đã đăng ký nhưng bị xóa/không truy cập được → cảnh báo không khả dụng. Không bỏ qua DIRECT lỗi để chuyển sang đích khác.
-5. Kiểm tra sự tồn tại, schema, quyền và giá trị **các tài nguyên bắt buộc đã khai báo**. Nếu lỗi, cảnh báo yêu cầu thiết lập lại và dừng chức năng phụ thuộc; không thay bằng dữ liệu giả và không âm thầm ghi đè file chuẩn.
-6. Phân giải một lần khi bắt đầu lượt lệnh/chức năng liên quan, dùng nhất quán trong lượt thao tác. Không giám sát lại đường dẫn khi chuyển tab/nhấn Lưu; lượt lệnh mới lấy lại Support Path hiện hành.
+3. **Dữ liệu thông thường:** xác định thư mục ưu tiên theo mục 2 và `LogicalFolder` của DataManifest, không theo thư mục chứa add-in. Chỉ tìm đúng tên file, trực tiếp trong các entry tuyệt đối có tên cuối đúng `DUser`, `DData`, `DProgram`, `Dicon` (không phân biệt hoa/thường). Tìm tại thư mục ưu tiên trước, sau đó các entry DCAD còn lại theo thứ tự Support Path. Dừng tại file đầu tiên tồn tại; nếu cùng mức có nhiều ứng viên đọc, thứ tự Support Path quyết định. Không dùng DHelp làm dự phòng DB; DHelp dành cho trợ giúp. Tài nguyên đường dẫn con cố định/portable theo mục 7, không tự dò thư mục con.
+4. **Chỉ tìm tiếp khi thiếu:** không có entry/thư mục/file ứng viên thì tiếp tục với dữ liệu được phép tìm dự phòng. Nếu ứng viên đã tồn tại nhưng không truy cập được, sai loại (thư mục thay file), sai schema, hỏng hoặc dẫn ra ngoài phạm vi DCAD đã đăng ký thì báo lỗi, không bỏ qua để dùng bản khác. Không dùng `findfile` tổng quát hoặc nguồn ngoài các DIRECT được phép. Không đọc/ghi thông qua reparse point của file hoặc thư mục logic dẫn ra ngoài phạm vi; kiểm đường dẫn thực tế khi cần.
+5. **Đích ghi, chương trình thực thi và bảo mật:** không tìm dự phòng. DUser dùng làm đích ghi phải là một DIRECT khác biệt duy nhất, hợp lệ và truy cập được; DProgram dùng nạp runtime phải duy nhất theo hợp đồng. Trùng khác đích, thiếu hoặc không truy cập được thì cảnh báo và dừng chức năng phụ thuộc, không tự chuyển nơi ghi/nạp. Dcad.lic, Gate, DLL và EXE theo đúng hợp đồng riêng (STD-20 và mục 7–8); không nới lỏng kiểm tra bảo mật. Không tự tạo thư mục logic. Khi chức năng cần DUser/DProgram để ghi, cấp phép hoặc chạy SQLite, thiếu thư mục bắt buộc vẫn phải dừng dù tìm được bản DB tại nơi khác.
+6. **Ghi dữ liệu:** settings/DB của module và dữ liệu dùng chung có quyền chỉnh sửa ghi tại DUser DIRECT. Nếu settings riêng thiếu ở DUser nhưng tìm thấy ở thư mục DCAD khác, chỉ đọc và xác thực bản nguồn; khi manifest cho phép khởi tạo, tạo bản tại DUser từ dữ liệu hợp lệ, giữ bản nguồn, không ghi/xóa nguồn và không ghi đè bản DUser do phiên khác vừa tạo. Nếu không có ở các vị trí cho phép thì chỉ khởi tạo mặc định khi manifest cho phép; không tạo dữ liệu chung bắt buộc để che lỗi. DB nguồn, catalog và các tài nguyên cố định chỉ đọc khi vận hành; không ghi vào DData từ thao tác settings. Ghi an toàn và xử lý xung đột theo STD-06, SQLite theo mục 8.
+7. Phân giải khi bắt đầu lượt lệnh/chức năng liên quan và dùng nhất quán trong lượt thao tác; kiểm tra file/đích trước truy cập, không giám sát lại Support Path liên tục. Lượt lệnh mới lấy lại cấu hình hiện hành. Chỉ kiểm tra phụ thuộc thực sự sử dụng; không yêu cầu đủ năm entry hoặc cùng root, không ép vị trí/thứ tự của các entry như điều kiện FATAL.
 
-**Không được** yêu cầu đủ năm entry, áp đặt thứ tự hoặc vị trí trong danh sách như điều kiện `FATAL` khi khởi động **một module CAD**. Setup/QA cấp hệ thống cũng chỉ kiểm các DIRECT/tài nguyên trong phạm vi chức năng triển khai; không ép đủ năm hoặc cùng nguồn; **không kiểm vị trí, thứ tự, tính liền kề**.
+### 4.1. Tài nguyên dữ liệu chung DCAD
+
+| File | Thư mục ưu tiên / đích chuẩn | Quyền và mục đích |
+|---|---|---|
+| `share_data.db` | DUser | Dữ liệu chung có thể thay đổi; add-in sử dụng chỉ đọc, công cụ quản trị được phép ghi tại DUser |
+| `Theme.db` | DData | Danh mục thông số giao diện, chỉ đọc khi vận hành |
+| `<Tên module>_set.db` | DUser | Cài đặt riêng dạng SQLite nếu module dùng DB; đọc/ghi theo mục 4. Không ép module chưa chuyển đổi đổi schema/format ngoài yêu cầu |
+| `Dcad.lic` | DUser | Đọc theo hợp đồng bảo mật riêng, không fallback |
+| `sqlite3.dll` | DProgram | Runtime SQLite theo mục 8, không fallback |
+
+- `share_data.db`: bảng `Config` gồm `Key TEXT NOT NULL PRIMARY KEY`, `Value TEXT NOT NULL`, `Description TEXT NOT NULL`. Đọc theo khóa tường minh; `Language` chứa mã số nguyên thập phân không âm để chọn block `Lang_X` đã nhúng theo STD-07; `Theme` chứa ID nguyên dương của giao diện trong `Theme.db`. Không suy từ mô tả, không đọc `Shared_data.Set` hoặc nguồn cũ khi thiếu/sai. Chỉ bắt buộc khóa tương ứng khi tính năng thực sự dùng.
+- `Theme.db`: thông số giao diện dùng chung; tra `themes.id` theo `Config.Theme`, lấy `theme_colors(theme_id, role, rgb)` (RGB nguyên 0xRRGGBB). ID/màu/role không hợp lệ thì báo lỗi chức năng giao diện; không lấy `app_state` làm giao diện hiện hành. Khi đọc Language và Theme trong cùng lượt dùng chung đường dẫn `share_data.db` đã chọn; không ghi DB dùng chung từ add-in chỉ đọc.
+- Không đóng gói/cài lại riêng bản DB chung trên mỗi add-in hoặc ghi đè DB hệ thống đang dùng. Không tự sửa/migrate module cũ hoặc dữ liệu người dùng chỉ vì cập nhật tài liệu. Schema riêng khác chỉ chuyển khi có yêu cầu được duyệt.
 
 ## 5. Cảnh báo và xử lý lỗi
 
@@ -90,13 +103,13 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 
 - Dừng **chức năng phụ thuộc**, không đánh dấu toàn bộ module hoặc hệ thống là không dùng được do một thư mục không liên quan.
 - Khi Setup/QA kiểm tra **hệ thống**, chỉ cảnh báo thiếu/hỏng/xung đột tài nguyên bắt buộc của các chức năng đã chọn triển khai. Không cảnh báo vì thiếu thư mục không dùng, khác thư mục cha, khác vị trí/thứ tự hoặc không liền kề. Entry root cũ không thay được DIRECT; chỉ chỉnh/xóa entry theo phương án có xác nhận, không tự xóa path CAD khác.
-- `USER_FOLDER_AMBIGUOUS` chỉ áp dụng khi có từ hai `DUser` DIRECT khác biệt **trong lượt kiểm tra DUser**, không đếm PARENT. Chẩn đoán nội bộ phân biệt `NOT_CONFIGURED`, `UNAVAILABLE`, `CONFLICT`, `INVALID_DATA` nhưng giao diện cung cấp hướng dẫn thiết lập lại dễ hiểu.
+- `USER_FOLDER_AMBIGUOUS` áp dụng khi hợp đồng yêu cầu DUser duy nhất mà có từ hai DIRECT khác biệt trong lượt kiểm tra, không đếm PARENT. Chẩn đoán nội bộ phân biệt `NOT_CONFIGURED`, `UNAVAILABLE`, `CONFLICT`, `INVALID_DATA` nhưng giao diện cung cấp hướng dẫn thiết lập lại dễ hiểu.
 - Nếu DUser không ghi log được, phát cảnh báo trực tiếp tại CAD; không ghi ở đích khác và không yêu cầu file log mới có thể thông báo lỗi.
 - Khi đã chọn DUser, settings và log runtime được khai báo lưu tại DUser của cùng module dùng thống nhất resolver; ghi file an toàn, validate, flush, sao lưu khi cần. File settings có thể khởi tạo lần đầu trong DUser hợp lệ nếu DataManifest cho phép; không tạo thư mục logic.
 
 ## 6. Kiểm thử bắt buộc theo phạm vi
 
-**Phân lớp:** `SYS` = chạy trong Setup/QA **cấp hệ thống**; `MOD` = chạy khi module/chức năng có phụ thuộc tương ứng (không biến tài nguyên không liên quan thành điều kiện FAIL). Giữ mã ID DIR01–DIR28 để đối chiếu biên bản QA cũ, **điều chỉnh kỳ vọng các ca SYS** theo quy tắc mới. DIR29–DIR33 kiểm phạm vi triển khai, thứ tự tự do, loại trừ root và quyền thao tác; DIR34–DIR38 kiểm tên thư mục cuối và đường dẫn con ứng dụng.
+**Phân lớp:** `SYS` = chạy trong Setup/QA **cấp hệ thống**; `MOD` = chạy khi module/chức năng có phụ thuộc tương ứng (không biến tài nguyên không liên quan thành điều kiện FAIL). Giữ mã ID DIR01–DIR28 để đối chiếu biên bản QA cũ, **điều chỉnh kỳ vọng các ca SYS** theo quy tắc mới. DIR29–DIR33 kiểm phạm vi triển khai, thứ tự tự do, loại trừ root và quyền thao tác; DIR34–DIR38 kiểm tên thư mục cuối và đường dẫn con ứng dụng. DIR39–DIR44 kiểm quy tắc ưu tiên/dự phòng và quyền đọc/ghi V1.18. Các ca xung đột/thiếu DUser DIR04, DIR06, DIR07, DIR21 áp dụng khi DUser là đích/điều kiện bắt buộc theo hợp đồng.
 
 | ID | Phạm vi | Điều kiện kiểm thử | Kết quả bắt buộc |
 |---|---|---|---|
@@ -108,7 +121,7 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 | DIR06 | SYS/MOD | DUser đã đăng ký nhưng thư mục bị xóa, có phụ thuộc DUser | Cảnh báo thiết lập lại; không tự tạo |
 | DIR07 | SYS/MOD | DUser không truy cập được, có phụ thuộc DUser | Cảnh báo thiết lập lại; không chuyển đích |
 | DIR08 | SYS/MOD | DUser lỗi ghi log | Hiển thị trong CAD, không ghi TEMP/AppData; chỉ FATAL nếu log bắt buộc |
-| DIR09 | SYS/MOD | `Shared_data.Set` thiếu, dòng 1 sai hoặc mã trong `[]` không có block Lang_X, chức năng sử dụng ngôn ngữ DCAD | Cảnh báo thiết lập lại; dừng chức năng cần ngôn ngữ |
+| DIR09 | SYS/MOD | `share_data.db` thiếu tại mọi DIRECT cho phép, `Config.Language` sai hoặc không có block Lang_X | Cảnh báo thiết lập lại; dừng chức năng cần ngôn ngữ |
 | DIR10 | SYS | Một hay nhiều entry khác xen giữa năm DIRECT hợp lệ | Cấu hình hợp lệ; không bắt buộc liền kề |
 | DIR11 | SYS | Năm DIRECT nằm đầu/giữa/cuối theo vị trí người dùng chọn | Cấu hình hợp lệ; không bắt buộc đặt cuối |
 | DIR12 | SYS/MOD | DData và DUser DIRECT thuộc hai thư mục cha/ổ đĩa khác nhau | Hợp lệ nếu từng tài nguyên cần dùng đạt; không ép cùng nguồn |
@@ -116,14 +129,14 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 | DIR14 | SYS/MOD | Host không cung cấp nguồn Support Path cho thư mục cần dùng | Cảnh báo thiết lập lại; không dùng fallback |
 | DIR15 | MOD | Form thao tác nhiều bước | Giữ kết quả phân giải trong lượt, không kiểm tra mỗi thao tác UI |
 | DIR16 | MOD | Support Path được thay đổi rồi chạy lệnh mới | Lượt mới nhận cấu hình mới |
-| DIR17 | SYS/MOD | Thư mục nguồn có Ti.dat nhưng module cần DData mà DData không DIRECT | Không đọc Ti.dat thông qua nguồn; cảnh báo khi DData bắt buộc |
+| DIR17 | SYS/MOD | Chỉ có file tại thư mục nguồn/cha không phải DIRECT, không có file ở các DIRECT hợp lệ | Không đọc qua nguồn; báo thiếu nếu bắt buộc |
 | DIR18 | MOD | Ghi/đọc DUser lỗi sau khi chọn đúng DUser | Không fallback; cảnh báo và xử lý chức năng phụ thuộc |
-| DIR19 | SYS/MOD | Thiếu tệp bắt buộc được khai báo trong DataManifest của chức năng | Dừng chức năng phụ thuộc, không âm thầm tiếp tục |
+| DIR19 | SYS/MOD | Tệp bắt buộc thiếu sau khi kết thúc tìm kiếm được phép | Dừng chức năng phụ thuộc, không âm thầm tiếp tục |
 | DIR20 | SYS | CAD có path mặc định trước/giữa/sau năm DIRECT | Setup/QA đạt; giữ nguyên path mặc định nếu người dùng không chỉnh |
 | DIR21 | SYS/MOD | Hai DUser DIRECT khác đích, một thư mục không truy cập được, cần DUser | Báo xung đột/không khả dụng; không bỏ một DIRECT để chọn cái còn lại |
-| DIR22 | MOD | Module chỉ cần DUser/Shared_data.Set; DData/DHelp/Dicon/DProgram/nguồn thiếu | Module vẫn hoạt động nếu DUser/Shared_data.Set dòng 1 hợp lệ |
-| DIR23 | MOD | Module chỉ cần DUser/Shared_data.Set; năm entry không liền kề hoặc không ở cuối | Module không FATAL do vị trí/thứ tự entry |
-| DIR24 | MOD | Module không dùng DData; DData DIRECT thiếu hoặc không truy cập được | Không phân giải DData; không cảnh báo/FATAL liên quan DData |
+| DIR22 | MOD | Chỉ sử dụng dữ liệu ngôn ngữ, `share_data.db` hợp lệ ở DUser và không cần các tài nguyên khác | Không kiểm các thư mục/tài nguyên ngoài phụ thuộc (SQLite runtime nếu dùng vẫn là phụ thuộc bắt buộc) |
+| DIR23 | MOD | Module dùng ngôn ngữ DCAD; các entry không liền kề hoặc không ở cuối | Không FATAL do vị trí/thứ tự entry |
+| DIR24 | MOD | Module không dùng tài nguyên DData và không cần tìm dự phòng tại DData | Không phân giải DData; không cảnh báo/FATAL liên quan DData |
 | DIR25 | MOD | Module dùng DProgram cho EXE bắt buộc, không dùng DData/DHelp/Dicon | Chỉ kiểm tra DProgram và các phụ thuộc thực tế đã khai báo |
 | DIR26 | MOD | Tệp `Required=false` không tồn tại | Không FATAL nếu DefaultBehavior đã công bố; không fallback đường dẫn trái phép |
 | DIR27 | SYS/MOD | Thiếu thư mục không được chức năng/module triển khai sử dụng | Cả Setup/QA và module không FAIL/FATAL vì phần không dùng |
@@ -138,14 +151,20 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 | DIR36 | SYS/MOD | Chỉ đăng ký DProgram DIRECT, EXE nằm đúng `Dnest\Dnest.exe` theo manifest | Cho phép đường dẫn con cố định; không cần đăng ký Dnest |
 | DIR37 | SYS/MOD | Chỉ đăng ký `DProgram\Dnest`, hoặc chỉ đăng ký root chứa DProgram | Không nhận thay DProgram DIRECT; không dò lên/xuống để chữa |
 | DIR38 | SYS/MOD | Entry có gạch cuối hoặc khác hoa/thường, tên cuối sau chuẩn hóa là Dhelp | Nhận cùng thư mục logic; không dùng so khớp chuỗi suffix tùy ý |
+| DIR39 | SYS/MOD | Cùng tên DB ở thư mục ưu tiên và thư mục khác đứng trước | Dùng thư mục ưu tiên; không ghi file khác |
+| DIR40 | SYS/MOD | Thiếu DB ở ưu tiên, có tại nhiều DIRECT dự phòng | Dùng ứng viên đầu theo Support Path; không đọc ngoài DCAD |
+| DIR41 | SYS/MOD | File ưu tiên hỏng/không truy cập được, nơi khác hợp lệ | Báo đúng lỗi; không chuyển sang bản khác |
+| DIR42 | MOD | Settings riêng chỉ ở thư mục dự phòng, DUser hợp lệ | Đọc nguồn, khởi tạo DUser nếu manifest cho phép, giữ nguyên nguồn và bản DUser đã có |
+| DIR43 | MOD | DUser không ghi được; DB nguồn chỉ đọc; DLL/LIC chỉ có ngoài vị trí hợp đồng | Không ghi ngoài DUser, không nạp DLL/LIC dự phòng; dừng đúng chức năng |
+| DIR44 | MOD | share_data.db/Theme.db hợp lệ hoặc sai khóa/ID/role | Đọc đúng Language/Theme, không ghi dữ liệu chung; lỗi dừng tính năng phụ thuộc, không dùng SET hoặc app_state |
 
-**Bất biến:** `tên thư mục cuối khớp logic` · `DIRECT-only` · `không ép đủ năm hoặc cùng root` · `DataManifest xác định phạm vi SYS/MOD` · `không FATAL vì tài nguyên không dùng` · `đường dẫn con chỉ theo hợp đồng khai báo` · `không fallback hoặc tìm đệ quy` · `không giám sát liên tục trong hộp thoại`.
+**Bất biến:** `tên thư mục cuối khớp logic` · `DIRECT-only` · `không ép đủ năm hoặc cùng root` · `DataManifest xác định phạm vi SYS/MOD` · `không FATAL vì tài nguyên không dùng` · `đường dẫn con chỉ theo hợp đồng khai báo` · `dự phòng dữ liệu chỉ theo mục 4, không tìm đệ quy hoặc dự phòng đích ghi/thực thi` · `không giám sát liên tục trong hộp thoại`.
 
 ## 7. Đường dẫn con ứng dụng và dữ liệu portable riêng
 
 - Phân biệt **entry đăng ký** và **đường dẫn tài nguyên bên trong**. Entry luôn kết thúc bằng tên logic; tài nguyên có thể nằm trong đường dẫn con cố định nếu DataManifest khai báo `LogicalFolder`, `RelativePath`, owner, Required, AccessMode và chính sách lưu. RelativePath không được tuyệt đối hoặc chứa `..` thoát khỏi thư mục logic.
 - Ví dụ DNesting: đăng ký `D:\DCAD\DProgram`, rồi tìm đúng `Dnest\Dnest.exe`; không đăng ký `DProgram\Dnest` thay DProgram và không dò từ root. Đây là hợp đồng riêng DNesting, không cho phép mọi module quét các thư mục con tùy ý.
-- DNesting V49 quy định `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` nằm cạnh đúng `Dnest.exe` đã chọn. DUser vẫn dùng riêng cho `Shared_data.Set` khi chạy trong CAD. Không tự chuyển settings portable về DUser hay áp cách lưu này sang module khác.
+- DNesting V49 quy định `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` nằm cạnh đúng `Dnest.exe` đã chọn. Nguồn ngôn ngữ khi chạy trong CAD theo mục 4.1/STD-07. Không tự chuyển settings portable về DUser hay áp cách lưu này sang module khác.
 - Trường hợp có nguồn settings/log/job riêng đã công bố phải khai báo rõ trong manifest/hợp đồng module; đó là vị trí được chỉ định, không phải đích dự phòng khi DIRECT lỗi. Không mở rộng ngoại lệ ngầm từ mã legacy. Mã cũ còn nhận PARENT phải ghi không tuân thủ DIRECT-only và chỉ sửa khi có yêu cầu sửa phần mềm.
 
 ### 7.1. Tìm EXE của ứng dụng portable trong DProgram khi cần
@@ -169,7 +188,7 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 2. **Nạp động có kiểm soát:** Module native sử dụng đường dẫn tuyệt đối đã phân giải để gọi `LoadLibraryExW` (hoặc API tương đương của host) và `GetProcAddress` đối với các hàm `sqlite3_*` cần dùng; kiểm tra module nạp được, đúng kiến trúc/phiên bản đã công bố và đầy đủ entry-point trước khi truy cập DB. Nếu Windows đã nạp module cùng tên, phải kiểm tra đường dẫn DLL thực tế, không mặc nhiên coi là đúng runtime DCAD.
 3. **Không tạo phụ thuộc nạp ARX ngoài ý muốn:** Với cơ chế runtime dùng chung này, project **không liên kết trực tiếp** `WinSQLite3.lib` hoặc `sqlite3.lib` theo cách làm Windows buộc nạp `WinSQLite3.dll`/`sqlite3.dll` ngay khi `ARX LOAD`; không dựa vào `winsqlite3.h` và DLL hệ thống làm SQLite runtime. ARX phải có thể đăng ký/nạp lệnh khi chưa có SQLite nếu phần không dùng DB vẫn hoạt động; chỉ khi chạy chức năng cần DB mới kiểm tra và nạp SQLite.
 4. **Lỗi và thông báo:** Khi thiếu DLL, sai kiến trúc/phiên bản, sai đường dẫn hoặc thiếu symbol, hiển thị rõ `DProgram\sqlite3.dll` và lý do, **dừng đúng chức năng cần SQLite**; không gây crash, không hiển thị lỗi ARX mơ hồ và không làm hỏng dữ liệu. Nếu module không có chức năng nào hoạt động độc lập với SQLite, phải công bố rõ giới hạn của module, nhưng vẫn không lách kiểm tra bằng tìm DLL ở vị trí khác.
-5. **Đọc/ghi DB:** `sqlite3.dll` chỉ là bộ máy xử lý; `*.db` vẫn đọc/ghi tại vị trí theo `DataManifest`, phân giải độc lập theo STD-05. Khi sửa dữ liệu dùng prepared statement/binding, transaction, kiểm tra kết quả, commit/rollback và xử lý khóa/bận; không tự ghi đè hoặc chuyển DB sang thư mục dự phòng. File DB/ảnh/style và schema riêng không tự thay đổi chỉ vì thay SQLite runtime.
+5. **Đọc/ghi DB:** `sqlite3.dll` chỉ là bộ máy xử lý; `*.db` vẫn đọc/ghi tại vị trí theo `DataManifest`, phân giải độc lập theo STD-05. Khi sửa dữ liệu dùng prepared statement/binding, transaction, kiểm tra kết quả, commit/rollback và xử lý khóa/bận; không tự ghi đè hoặc ghi DB tại thư mục dự phòng; khởi tạo settings DUser theo mục 4. File DB/ảnh/style và schema riêng không tự thay đổi chỉ vì thay SQLite runtime.
 6. **Đóng gói và phiên bản:** Theo STD-03, dùng một DLL chính thức x64 được cấp trong bộ triển khai DCAD, ghi phiên bản/nguồn/SHA-256 và mức tương thích đã kiểm thử; không tự tải/cài ở lần chạy module. Thay DLL dùng chung cần kiểm thử các add-in phụ thuộc và không thay khi host CAD đang mở.
 7. **DataManifest:** Module có dùng SQLite khai báo `sqlite3.dll` là `RuntimeProgram`, `LogicalFolder=DProgram`, `RelativePath=sqlite3.dll`, owner runtime dùng chung, phiên bản/kiến trúc yêu cầu, `Required` và `DefaultBehavior` **theo chức năng**; các DB `*.db` liệt kê riêng theo folder và quyền `ReadWrite` hoặc `ReadOnly` thực tế. Setup chỉ kiểm runtime này khi triển khai module/chức năng có phụ thuộc SQLite.
 

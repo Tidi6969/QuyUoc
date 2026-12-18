@@ -1,14 +1,14 @@
 # DCAD-STD-06 — Lưu settings và Reset Factory
 
-**Phiên bản:** 1.12  
-**Cập nhật:** 15/11/2026  
+**Phiên bản:** 1.13  
+**Cập nhật:** 18/12/2026  
 **Mức áp dụng:** Theo tính năng
 
 
 ## Lưu cấu hình DUser an toàn
 
-1. **Chức năng đọc/ghi settings trong DUser** chỉ yêu cầu thư mục `DUser` DIRECT và các tệp bắt buộc được khai báo trong DataManifest của module; không cần kiểm đủ năm thư mục logic hoặc root `DCAD`. Chỉ sử dụng **DUser DIRECT duy nhất** đã phân giải ở đầu lượt lệnh. Cấu hình DUser lỗi/trùng/không khả dụng phải cảnh báo yêu cầu thiết lập lại và không ghi settings sang `DData`, `DProgram` hoặc đích khác. Setup/QA cũng chỉ kiểm phụ thuộc của chức năng triển khai; không ép đủ năm, cùng root hoặc vị trí/thứ tự. Entry phải kết thúc đúng DUser, không phải `DUser\abc`.
-2. Đọc settings, ghi settings và log **được khai báo thuộc DUser của cùng module** dùng chung một kết quả phân giải DUser của lượt lệnh; không tự viết nhiều resolver. Nếu DUser không cho phép ghi log, hiển thị lỗi trên giao diện/Command Line, không chuyển log sang `%APPDATA%`, TEMP hay thư mục DLL. Không đặt bước kiểm tra lại Support Path tại mỗi lần nhấn Lưu trong form.
+1. Vị trí ưu tiên, tìm dự phòng dữ liệu và đích ghi settings theo [STD-05, mục 4](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md#4-nguồn-và-quy-trình-phân-giải-direct-only). Chỉ dùng resolver chung; không tự đặt quy tắc tìm/ghi khác.
+2. Đọc settings, ghi settings và log sử dụng kết quả phân giải theo STD-05 trong lượt lệnh. Nếu DUser không cho phép ghi log, hiển thị lỗi trên giao diện/Command Line, không chuyển đích. Không kiểm tra lại Support Path mỗi lần nhấn Lưu trong form.
 3. Validate schema, encoding, số, phạm vi và khóa trước khi ghi.
 4. Ghi file tạm **cùng thư mục và cùng ổ đĩa**; flush, đóng file và kiểm tra lại khi dữ liệu quan trọng.
 5. Thay thế bằng phương thức an toàn có **backup**; nếu lỗi phải giữ bản cũ. Không xóa đích trước rồi chép file mới.
@@ -22,10 +22,10 @@
 
 ## Phân biệt thiếu, hỏng và khôi phục
 
-- **Thiếu settings riêng của module:** chỉ tạo tại DUser DIRECT hợp lệ nếu DataManifest cho phép khởi tạo lần đầu; không sử dụng default để che lỗi cấu hình hệ thống.
+- **Thiếu settings riêng của module:** khởi tạo hoặc đọc nguồn dự phòng theo STD-05; không sử dụng default để che lỗi cấu hình hệ thống.
 - **Thiếu dữ liệu hệ thống bắt buộc:** cảnh báo yêu cầu thiết lập lại và dừng chức năng DCAD phụ thuộc môi trường; không trích xuất/khôi phục tự động để che lỗi.
 - **File hỏng:** giữ backup, báo tên file/dòng/khóa/lý do; không âm thầm ghi đè bằng default.
-- `Shared_data.Set` là tệp chọn ngôn ngữ bắt buộc cho chức năng dùng cơ chế ngôn ngữ DCAD; plugin không quản trị ngôn ngữ chỉ đọc dòng 1, lấy mã số trong `[]` từ `DUser DIRECT` theo STD-07. Thiếu/sai: cảnh báo yêu cầu thiết lập lại, không tự tạo/sửa và không vận hành bằng lựa chọn ngôn ngữ giả định.
+- Dữ liệu chung và quyền đọc/ghi theo STD-05 mục 4.1; không tự tạo/sửa dữ liệu chung để che lỗi.
 
 ## Reset Factory
 
@@ -37,4 +37,4 @@
 
 ## Hợp đồng settings portable riêng của module
 
-Các yêu cầu DUser ở trên áp dụng cho settings được khai báo lưu tại DUser; không chuyển settings có hợp đồng vị trí riêng về DUser. DNesting V49 lưu `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` cạnh đúng `DProgram\Dnest\Dnest.exe` đã chọn. CAD phân giải DProgram DIRECT trước, sau đó dùng relative path cố định; Desktop độc lập dùng thư mục EXE của chính nó. `Shared_data.Set` vẫn đọc riêng từ DUser khi dùng ngôn ngữ CAD. Ghi an toàn/backup và báo lỗi vẫn áp dụng; không tự đổi sang DUser, TEMP hoặc AppData để cứu lỗi lưu. Các vị trí log/job riêng chỉ dùng khi đã được hợp đồng module khai báo; không dùng làm settings fallback. Chi tiết entry cuối và relative path ở STD-05.
+Các yêu cầu DUser ở trên áp dụng cho settings được khai báo lưu tại DUser; không chuyển settings có hợp đồng vị trí riêng về DUser. DNesting V49 lưu `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` cạnh đúng `DProgram\Dnest\Dnest.exe` đã chọn. CAD phân giải DProgram DIRECT trước, sau đó dùng relative path cố định; Desktop độc lập dùng thư mục EXE của chính nó. Nguồn chọn ngôn ngữ CAD theo STD-05/07 hiện hành. Ghi an toàn/backup và báo lỗi vẫn áp dụng; không tự đổi sang DUser, TEMP hoặc AppData để cứu lỗi lưu. Các vị trí log/job riêng chỉ dùng khi đã được hợp đồng module khai báo; không dùng làm settings fallback. Chi tiết entry cuối và relative path ở STD-05.

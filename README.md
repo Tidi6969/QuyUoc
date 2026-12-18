@@ -1,4 +1,6 @@
-# QuyUoc — Bộ tiêu chuẩn DCAD V1.29 (trực tuyến)
+# QuyUoc — Bộ tiêu chuẩn DCAD V1.30 (trực tuyến)
+
+Cập nhật trực tuyến 18/12/2026 — [STD-05 V1.18](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): thống nhất thư mục theo chức năng, ưu tiên theo loại dữ liệu, tìm dự phòng giới hạn DIRECT DCAD, file chung `share_data.db` và `Theme.db`. STD-06/07/16 chỉ đồng bộ viện dẫn và ca kiểm chứng tương ứng, không tạo quy ước mới. Quy tắc bảo mật/SQLite runtime giữ nguyên. Các bản lưu lịch sử và ZIP V1.17 không đổi; không sửa/build add-in.
 
 Cập nhật trực tuyến 03/12/2026 — [STD-19 V1.1](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md): xác minh fork [Tidi6969/graphify](https://github.com/Tidi6969/graphify), nhánh DCAD-v0.9.125 và commit/tree trùng upstream; GR01 PASS phạm vi cây nguồn. Quy định lấy nguồn từ kho DCAD và chuẩn bị wheelhouse/cài offline; GR02–GR08 vẫn NotVerified. [STD-18 V1.5](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) chỉ cập nhật tham chiếu STD-19 để luôn trỏ bản hiện hành, không đổi quy trình AI/QA. Không sửa/build phần mềm; ZIP tổng V1.17 giữ nguyên.
 
