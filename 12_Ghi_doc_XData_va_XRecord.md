@@ -1,12 +1,182 @@
 # DCAD-STD-12 — Ghi, đọc XData/XRecord và khôi phục hình học dùng chung
 
-**Phiên bản:** 1.6  
-**Ngày cập nhật:** 17/11/2026  
+**Phiên bản:** 1.7  
+**Ngày cập nhật:** 19/12/2026  
 **Mức áp dụng:** BẮT BUỘC khi module ghi/đọc XData hoặc tham gia khôi phục bằng Drestore.  
-**Nguồn thiết kế:** MASTER XData Dtscr1 V84 (hợp đồng TSCR0 schema 4); tham chiếu DPunch V381/V382 ở Phụ lục A.  
+**Nguồn thiết kế:** MASTER XData Dtscr1 V84 (TSCR0 schema 4), đối chiếu DTSCR V119 và thiết kế rút gọn ngày 19/12/2026; DPunch V381/V382 ở Phụ lục A.  
 **Trạng thái áp dụng:** Chuẩn cho các writer/reader **được triển khai mới**. Việc cập nhật tài liệu không tự nâng schema trong DLL/ARX hiện có, không sửa DWG cũ.
 
-## 1. Mục tiêu và bất biến
+## 0. Chuẩn lưu trữ MASTER tối thiểu và định hướng Drestore (V1.7)
+
+Áp dụng cho thiết kế mới hoặc khi chủ dự án yêu cầu nâng cấp hợp đồng XData. **MASTER là tập thông số tối thiểu từ hộp thoại đủ để chạy lại thuật toán dựng hình và tạo dữ liệu công nghệ**. Mô hình một AppName ở mục 1–5 và Phụ lục A vẫn có hiệu lực cho schema đã công bố tương ứng; mục 0 quy định hướng mới hai AppName. Không tự đổi writer/reader hiện có chỉ vì tài liệu này được cập nhật.
+
+### 0.1. Phân quyền dữ liệu
+
+| Nguồn | Trách nhiệm |
+|---|---|
+| `my_tag` (MY_TAG theo hành vi RegApp của CAD) | Định danh Tok0/Tok1, thông số công nghệ chính và những dữ liệu thực sự cần cho nghiệp vụ DCAD. Giữ ngữ nghĩa PRIMARY và XData riêng của từng lỗ. |
+| `r_tag` | XData bổ sung phục vụ khôi phục trên chính MASTER; có phiên bản cấu trúc. Chỉ lưu thông số còn thiếu để dựng lại hình từ PRIMARY và dữ liệu công nghệ. |
+| DData / DUser | Đọc dữ liệu tiêu chuẩn, danh mục và cấu hình tại thời điểm dựng lại theo STD-05 và DataManifest. |
+| Thuật toán add-in | Tính thông số trung gian, dựng hình, gán layer/màu/nét và sinh XData của từng đối tượng. |
+| Drestore | Nhận dạng, giải mã và kiểm tra MASTER; gọi lại bộ dựng hình đúng loại chi tiết, cho chọn hình chiếu và vị trí đặt. |
+
+- Mỗi đầu vào độc lập có một nguồn chính thức. Không chép trường từ MY_TAG sang R_TAG, nhân bản dữ liệu thư viện hoặc lưu mọi Line/Circle/Arc nếu cùng thuật toán có thể dựng lại. Trường kết quả được nghiệp vụ công nghệ khác yêu cầu vẫn được giữ theo hợp đồng đã công bố.
+- Kiểm toán chuỗi phụ thuộc từ từng ô hộp thoại đến từng tham số hàm dựng hình và từng trường XData lỗ. Chỉ lưu thông số không thể đọc hoặc suy ra từ các thông số còn lại, hoặc kết quả cuối cùng thay thế được đầu vào trung gian.
+- Các trường không ảnh hưởng hình học, thuộc tính CAD hay dữ liệu công nghệ (zoom, theme, chọn dòng, dòng trống, trạng thái thao tác) không thuộc MASTER rút gọn.
+- Thông số được suy ra từ thư viện vẫn đọc thư viện hiện hành; kết quả không cam kết trùng tuyệt đối nếu dữ liệu thư viện, quy tắc hình học hoặc cấu hình thay đổi. Nếu một nghiệp vụ riêng cần khôi phục tuyệt đối, phải thiết kế hợp đồng snapshot riêng theo nhu cầu.
+- Gốc dựng hình nội bộ `(0,0,0)`, tỷ lệ 1:1. Không lưu điểm đặt tuyệt đối làm đầu vào dựng lại. Đối tượng MASTER có thể được đặt tại vị trí thực tế trong DWG.
+- Hai AppName dùng chung ngân sách XData của đối tượng (giới hạn 16 KiB); đăng ký RegApp, kiểm tra từng giá trị 1000 tối đa 255 byte và tổng dung lượng trước khi commit; kiểm cả XData của ứng dụng khác. Không cắt dữ liệu hoặc ghi nửa chừng. Khi vượt giới hạn chỉ dùng XRecord nếu có hợp đồng đã được xác định riêng.
+
+```mermaid
+flowchart TD
+    A["Hộp thoại"] --> B["Kiểm tra và chuẩn hóa"]
+    C["Thư viện / cấu hình"] --> B
+    B --> D["Đầu vào dựng hình tối thiểu"]
+    D --> E["Thuật toán dùng chung"]
+    D --> F["Ghi MASTER"]
+    E --> G["Hình chiếu bằng"]
+    E --> H["Hình chiếu cạnh"]
+    G --> I["Tạo đối tượng CAD"]
+    H --> I
+    F --> J["my_tag"]
+    F --> K["r_tag"]
+    J --> L["MASTER"]
+    K --> L
+    L --> M["Đọc và kiểm tra"]
+    M --> D
+```
+
+MASTER và hình học được commit cùng giao dịch. Khi khôi phục, cùng đầu vào đã giải mã đi qua chính bộ dựng hình của công cụ; phần chọn điểm/hiển thị theo chuột và phần ghi bản vẽ độc lập với việc giải mã.
+
+### 0.2. Đánh giá phụ thuộc TSCR0 (DTSCR)
+
+Baseline đối chiếu V119, TSCR0 schema 4. Các hàm hiện có `ScrewHoleLogic.h`, `AssemblySection.h`, `ThreadLengthV40.h`, `ProjectionStrokesV61.h`, `SnapshotProjection`, `CreateInCad` và `CreateProjectionInCad` là nguồn đối chiếu khi triển khai. Không thay đổi công thức chỉ để chuẩn hóa lưu trữ.
+
+```mermaid
+flowchart TD
+    A["M và Ti.dat"] --> B["Kích thước tiêu chuẩn"]
+    C["Bảng tấm / lỗ"] --> D["Vị trí mặt tựa và bắt đầu ren"]
+    E["Hướng lắp"] --> D
+    B --> D
+    F["Hệ số ăn ren K"] --> G["Tính L tự động"]
+    D --> G
+    G --> H["L cuối cùng"]
+    I["Nhập L thủ công"] --> H
+    B --> J["Dựng ren và thân bulông"]
+    H --> J
+    H --> K["MASTER PRIMARY"]
+    C --> L["Dựng biên dạng lỗ"]
+    A --> L
+    L --> M["Hình chiếu / XData lỗ"]
+    J --> M
+```
+
+V119 tính L tự động bằng khoảng cách từ mặt tựa đến điểm bắt đầu ăn ren cộng M × K, làm tròn lên bội 5 mm. Nhiều hệ số K có thể cho cùng L. Hàm dựng chiếu cạnh dùng L đã chốt; L = 0 có nghĩa không vẽ thân bulông. Vì mục tiêu là dựng lại hình học và công nghệ, chỉ cần lưu L cuối cùng, kể cả khi ban đầu dùng AUTO. Không lưu thêm K hay AUTO/MANUAL vào MASTER mới cho mục đích dựng hình. Nếu cần khôi phục chính xác trạng thái hộp thoại hoặc sửa thiết kế theo chế độ AUTO, đó là nghiệp vụ riêng và phải đặc tả trường cần thiết.
+
+| Trường TSCR0 | Xử lý trong thiết kế rút gọn | Lý do |
+|---|---|---|
+| M danh nghĩa, L cuối cùng | MY_TAG PRIMARY Tok2/Tok3 | Định danh và tham số dựng hình; lấy M để tra mã cỡ tương ứng. |
+| Hướng lắp | R_TAG | Đầu vào độc lập. |
+| Tên tấm, loại lỗ, chiều dày T hiệu dụng | R_TAG, một hàng thực sự hợp lệ | Không suy ra từ M/L. |
+| Depth, Gap | R_TAG theo subtype; phân biệt rỗng và 0 nếu khác nghĩa | Đầu vào công nghệ; không chuyển ký hiệu W/T, khe hở A/B hoặc giá trị âm thành số mặc định. |
+| Ren phụ | R_TAG khi subtype cần, ví dụ sink_scr | Lựa chọn độc lập. |
+| Cờ _P, Note | R_TAG khi có | Ảnh hưởng layer hoặc XData riêng của lỗ. |
+| Thứ tự dòng/tấm | Thứ tự bản ghi; dựng theo danh mục tấm hiện hành | V119 sắp ổn định theo thứ hạng danh mục; giữ thứ tự tương đối khi trùng tên. |
+| Offset | Không lưu chỉ để dựng hình TSCR0 V119 | V119 kiểm tra nhưng đặt spacingAfter=0; giữ nếu nghiệp vụ khác thực sự dùng. |
+| Dòng đang chọn, số dòng trống, TotalRows/ValidRows | Không lưu chỉ để dựng hình | Đếm hàng từ bản ghi, không phục hồi layout UI. Quy định count/index legacy vẫn giữ. |
+| Mã hình chiếu đã vẽ | Không bắt buộc | Có thể chọn TOP/SIDE khi khôi phục; chỉ thêm nếu có yêu cầu mặc định chế độ gốc. |
+| Đường kính đầu, chiều cao đầu, bước ren, kích thước chuẩn | Đọc Ti.dat và thư viện | Không nhân bản. |
+| Danh mục tấm/lỗ | Đọc Dscr.db | Không nhân bản. |
+| Màu, nét, quy tắc layer | Đọc cấu hình và gọi thuật toán | Theo nguồn hiện hành thực tế của module, STD-05; chuyển đổi file dùng chung là phạm vi riêng. |
+| Đường kính lỗ, phần ren/trơn, điểm tựa, tọa độ, XData từng lỗ | Tính/sinh lại | Tái sử dụng bộ dựng hình và builder XData gốc. |
+
+### 0.3. Hợp đồng đích TSCR0 R_TAG phiên bản 1
+
+Thiết kế cho lần triển khai TSCR0 mới; **chưa phải schema đã được writer V119 phát hành hay đã được nghiệm thu runtime**. Chỉ chuyển các bản ghi công nghệ cũ khỏi MY_TAG sau khi kiểm tra toàn bộ consumer liên quan. Nếu consumer vẫn cần trường theo schema 4 thì phải duy trì hợp đồng tương thích trước khi chuyển, không tự làm mất dữ liệu hoặc sao chép toàn bộ bảng sang R_TAG.
+
+- MASTER TSCR0 là Circle trên layer PRESS_U, định danh `3 TSCR0`. Cả chế độ vẽ hệ thống lỗ (TOP) và hình chiếu cạnh (SIDE) có MASTER khi tạo hình hợp lệ. MASTER hình cạnh vẫn là carrier dữ liệu kỹ thuật, không biến các nét mô tả thành lỗ gia công.
+- MY_TAG giữ cặp NAME / PRIMARY với Tok2 là M danh nghĩa và Tok3 là L cuối cùng. Các token công nghệ khác giữ nguyên nghĩa đã công bố. Phải bảo toàn độ chính xác M/L mà hàm dựng hình sử dụng; trước khi đổi format số của PRIMARY phải kiểm tra reader hiện hữu. Không âm thầm làm tròn L đến hai chữ số nếu L thực tế có độ chính xác cao hơn.
+- R_TAG chứa theo thứ tự một DXF 1070 (phiên bản = 1), một DXF 1070 (hướng = 0 TD hoặc 1 BU), tiếp theo là không hoặc nhiều DXF 1000 (mỗi bản ghi một tấm). Chỉ nhận dạng R_TAG sau khi PRIMARY đúng loại, carrier đúng và phiên bản được hỗ trợ.
+- Cú pháp hàng là `Plate|Hole|T|Depth|Gap|SecondaryType|P|Note`. Plate/Hole/T bắt buộc cho hàng, các trường còn lại theo subtype. P rỗng tương ứng 0. Giữ vị trí trường rỗng ở giữa, có thể bỏ trường rỗng cuối. Không lưu RowIndex nếu chính thứ tự bản ghi đủ để khôi phục. Cho phép 0 hàng chỉ với subtype/chế độ thực sự hỗ trợ, ví dụ SIDE chỉ có thân bulông với L > 0.
+- Số theo dấu chấm thập phân invariant và đủ độ chính xác round-trip, không NaN/Infinity. Chuỗi mã hóa bằng byte UTF-8: phần trăm `%HH` (hex viết hoa) cho dấu `%`, dấu `|`, byte ngoài ASCII in được và ký tự điều khiển; tách trường trước khi giải mã, kiểm tra escape và UTF-8 hợp lệ. Codec này chỉ thuộc TSCR0 R_TAG V1, không áp hồi tố lên MY_TAG/DPunch. Dòng quá 255 byte sau mã hóa phải báo lỗi, không cắt ghi chú.
+- Hàng đủ điều kiện cho cả bộ dựng hình cần được lấy từ cùng một model đã xác thực; writer TOP và SIDE không tạo hai bảng rời khác nhau hoặc lưu các dòng trống/lỗi không tham gia. Hình chiếu không khả dụng với dữ liệu cụ thể phải báo rõ khi người dùng chọn. Sau khi restore, không gán XData lỗ lên nét mô tả.
+
+| HoleType | Depth | Gap | SecondaryType |
+|---|---|---|---|
+| thr1, thr2 | Trống/0 theo luật lỗ thông | Khi có | Không |
+| esc | Theo lựa chọn, giá trị trống giữ đúng mặc định | Khi có | Không |
+| fix, fix2 | Theo lựa chọn | Trống/0 theo luật lỗ ren | Không |
+| fix3 | Theo lựa chọn | Đường kính thoát nếu có | Không |
+| sink1 | Theo lựa chọn hoặc mặc định Ti.dat | Khe hở A/B theo cú pháp gốc | Không |
+| sink_scr | Theo lựa chọn hoặc mặc định Ti.dat | Theo cú pháp gốc | Bắt buộc cỡ ren phụ hợp lệ |
+
+Ví dụ minh họa sau chuẩn hóa, M10 × 50, hướng TD, UP sink1 dày 20 sâu 10 khe hở 0.1, SP thr1 dày 10 khe hở 0.2, LP fix dày 25 sâu 20 ghi chú A. Hệ số và trạng thái AUTO không xuất hiện. Số L=50 là giá trị đã chốt, không phải tuyên bố kết quả tính AUTO của bảng minh họa.
+
+```lisp
+(-3
+  ("my_tag"
+    (1000 . "NAME")
+    (1000 . "3 TSCR0 10.00 50.00 0.000 0.00 0.00 .. ..")
+  )
+  ("r_tag"
+    (1070 . 1)
+    (1070 . 0)
+    (1000 . "UP|sink1|20|10|0.1")
+    (1000 . "SP|thr1|10||0.2")
+    (1000 . "LP|fix|25|20||||A")
+  )
+)
+```
+
+Ví dụ trên là cấu trúc đích, không phải dump thực tế từ V119. Các subtype DCAD khác phải tự kiểm toán quan hệ phụ thuộc và công bố hợp đồng R_TAG theo loại chi tiết; không dùng token TSCR0 để giải mã part khác.
+
+### 0.4. Quy trình triển khai và khôi phục
+
+```mermaid
+flowchart TD
+    A["Chọn MASTER"] --> B{"PRIMARY hợp lệ?"}
+    B -->|Không| C["Báo lỗi"]
+    B -->|Có| D{"Có R_TAG?"}
+    D -->|Có| E["Giải mã phiên bản R_TAG"]
+    D -->|Không| F["Đọc schema legacy"]
+    E --> G["Đầu vào dựng hình"]
+    F --> G
+    H["Thư viện hiện hành"] --> I["Thuật toán của part"]
+    G --> I
+    I --> J{"Chọn hình chiếu"}
+    J --> K["TOP / hệ thống lỗ"]
+    J --> L["SIDE / mặt cắt"]
+    K --> M["Dựng tại gốc 0,0,0"]
+    L --> M
+    M --> N["Preview theo con trỏ"]
+    N --> O{"Xác nhận điểm đặt?"}
+    O -->|ESC| P["Hủy, không sửa DWG"]
+    O -->|Có| Q["Ghi hình và MASTER mới"]
+```
+
+1. Vẽ mới: chuẩn hóa dữ liệu hộp thoại, tra thư viện, chốt L, dùng cùng model và bộ dựng hình, tạo hình theo chế độ đã chọn; đăng ký hai RegApp và ghi MASTER cùng transaction.
+2. Drestore: kiểm carrier, Tok0/Tok1, phiên bản và dữ liệu; nếu R_TAG có mặt nhưng lỗi hoặc phiên bản không hỗ trợ thì báo lỗi, không dùng legacy để lách. Nếu R_TAG vắng mặt, reader có thể nhận dạng schema cũ hợp lệ; không sửa nguồn.
+3. Khôi phục: dùng thuật toán và thư viện hiện hành của đúng part. Nếu thiếu tài nguyên hoặc bản ghi lỗi làm thay đổi cấu trúc lắp ráp liên thuộc thì dừng hình chiếu đó, không bỏ tấm dẫn tới hình thành phẩm sai. Các hàng độc lập thực sự có thể bỏ qua theo hợp đồng legacy và phải báo rõ.
+4. Dựng tại gốc, preview di chuyển theo con trỏ bằng cơ chế Jig phù hợp host. Chỉ append khi xác nhận. Tạo lại đối tượng, layer, loại nét, màu và XData lỗ theo builder gốc, cùng MASTER mới. ESC không ghi đối tượng. Giữ bảo mật và transaction/Undo theo hợp đồng module.
+5. Phân kỳ triển khai: DTSCR V120 dự kiến chuẩn hóa model, ghi/đọc MASTER mới và kiểm tương thích; lệnh Drestore và Jig là phần phát triển tiếp theo. Không tự gán PASS hoặc đổi version phần mềm khi chỉ cập nhật tiêu chuẩn.
+
+### 0.5. Bằng chứng nghiệm thu (dùng chung STD-16)
+
+| Kiểm chứng | Kết quả cần chứng minh |
+|---|---|
+| Phụ thuộc từng trường | Mỗi trường lưu có lý do độc lập; trường bỏ phải suy ra/đọc được hoặc không tham gia. |
+| Hai chế độ và L | Cùng model đầu vào cho TOP/SIDE, L thủ công, L đã tính tự động và L=0 hợp lệ theo subtype. Khôi phục không cần K để dựng với L đã chốt. |
+| Tám loại lỗ TSCR0 | thr1/thr2/esc/fix/fix2/fix3/sink1/sink_scr, Depth/Gap trống/0/âm hợp lệ, ký hiệu đặc biệt, ren phụ, P, Note, tấm trùng tên. |
+| XData | Dump hai AppName, đúng PRIMARY, codec và độ chính xác số, Unicode/255 byte/tổng 16 KiB, dữ liệu app khác bảo toàn; không trùng dữ liệu rút gọn. |
+| Round-trip | Với cùng thư viện/cấu hình/thuật toán, so hình gốc và dựng lại từng hình chiếu, thuộc tính CAD và XData của lỗ thật. |
+| Reader cũ và consumer | V1–V4 TSCR0, DPunch V381/legacy, consumer Tok0/Tok1, thiếu/hỏng R_TAG; không migration tự động, không phá hợp đồng khác. |
+| CAD thực | Chọn điểm/ESC, Undo/rollback, copy/move MASTER, lưu và mở DWG, đọc lại tại host được hỗ trợ; xác nhận độc lập build và runtime. |
+
+Minh họa và thiết kế tài liệu chưa phải bằng chứng build/APPLOAD/runtime. Chỉ xác nhận writer/reader mới khi các kiểm chứng tương ứng đã có kết quả thực tế.
+
+---
+
+## 1. Mục tiêu và bất biến (schema MY_TAG hiện hành và tương thích)
 
 1. Lấy mô hình **PRIMARY → SCHEMA → META → PROJECTION → ROW** của Dtscr1 làm chuẩn đóng gói MASTER. Phần riêng của DPunch phải được đặt trong META/EXT có đặc tả, không ép sai nghĩa trường.
 2. Mỗi loại chi tiết có định danh **Tok0 + Tok1** riêng. Dtscr1: `3 TSCR0` (và `3 TSCR` khi reader đã hỗ trợ); DPunch AP/BP: `3 ap1…ap12`, `3 bp1/bp2`; CP1/CP4 dùng `7 CP1/CP4` theo hợp đồng subtype. Không dùng `3 TSCR0` cho DPunch.
@@ -16,7 +186,7 @@
 6. **Writer mới** phát ra một schema chuẩn đã được nghiệm thu; **reader** giữ nhánh nhận diện V1–V4 của Dtscr1 và các dữ liệu V381/legacy của DPunch đúng phiên bản. Đọc/khôi phục không sửa tự động đối tượng nguồn hoặc nâng cấp DWG.
 7. Màu, Linetype, layer, hình học, thông số kỹ thuật phải cùng quy tắc và cùng nguồn thuật toán với add-in gốc. Chỉ đổi cấu trúc XData khi có yêu cầu riêng và phép thử hồi quy.
 
-## 2. Bố cục MASTER theo thứ tự
+## 2. Bố cục MASTER theo thứ tự (schema một AppName)
 
 | Thứ tự | Loại payload `NAME` | Vai trò | Bắt buộc |
 |---|---|---|---|
@@ -100,7 +270,7 @@ Ví dụ: `DCAD_ROW 0 UP fix -25 . 35 . 0 . . . . . .`
 - Giữ HOLE_TYPE, Process và dữ liệu trên entity lỗ thật theo hợp đồng của nguồn; `NAME.Tok1` trên Hole DPunch không phải canonical HoleType.
 - Lỗ Circle Tok0=1/Tok2=đường kính; Profile Tok0=5/Tok2=STT theo V381. Không áp quy tắc RowIndex của MASTER lên NAME của entity lỗ.
 
-## 3. Quy trình writer — vẽ và lưu
+## 3. Quy trình writer — vẽ và lưu (schema một AppName)
 
 1. Đọc và kiểm tra dữ liệu đầu vào, phân loại từng dòng độc lập.
 2. Dùng **chính thuật toán của add-in gốc** để xác định hàng hợp lệ và dựng hình; hàng không thể vẽ thì bỏ qua, không chặn các hàng hợp lệ khác.
@@ -111,7 +281,7 @@ Ví dụ: `DCAD_ROW 0 UP fix -25 . 35 . 0 . . . . . .`
 
 **Giới hạn kỹ thuật:** mỗi giá trị DXF 1000 tối đa 255 byte; kiểm tổng dung lượng XData theo giới hạn CAD, không cắt chuỗi. XData quá lớn phải báo FAIL và dùng XRecord chỉ sau khi có hợp đồng reader/writer/owner/priority riêng. Không tự viết trùng dữ liệu MY_TAG vào XRecord để vượt giới hạn mà không có migration. Dữ liệu UTF-8 phải dùng codec versioned và giải mã đối xứng; **không áp một codec lên mọi token**: TSCR0 và DPunch V381 có các quy tắc Note khác nhau (`$`, `&`, dấu `.`).
 
-## 4. Quy trình reader và Drestore
+## 4. Quy trình reader và Drestore (schema một AppName)
 
 `Raw XData → Parse RegApp/NAME → PRIMARY (Tok0/Tok1) → Detect schema → Validate envelope → Parse META/PROJECTION/ROW/EXT → Validate subtype → Geometry model → Restore`.
 
@@ -131,6 +301,8 @@ Ví dụ: `DCAD_ROW 0 UP fix -25 . 35 . 0 . . . . . .`
 | DPunch AP/BP `3 ap*/bp*` V381 | Giữ reader V381 và alias legacy | PRIMARY riêng + META/ROW/EXT chuẩn sau khi audit |
 | DPunch CP1/CP4 `7 CP1/CP4` | Adapter theo contract CP/XRecord thực tế | Không tự thay Tok0, STT, quyền ưu tiên XRecord |
 | Hole Circle/Profile Tok0=1/5 | Reader của entity hole đúng loại, không coi là MASTER | Giữ Hole NAME/HOLE_TYPE riêng theo hợp đồng subtype |
+
+**TSCR0 R_TAG V1:** Reader/writer theo mục 0, không áp các token/count của schema một AppName lên R_TAG. DPunch giữ hợp đồng riêng.
 
 **XRecord:** Với phiên bản thực sự đã dùng `DCAD_DPUNCH`, kiểm tra OWNER/SCHEMA/COUNT và quy tắc ưu tiên đã công bố; nếu XRecord hiện diện nhưng lỗi, không âm thầm lấy MY_TAG để lách validation. Việc DPunch V381 có XRecord không được tự giả định (xem Phụ lục A).
 
