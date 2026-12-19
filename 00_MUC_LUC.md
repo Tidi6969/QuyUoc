@@ -1,4 +1,6 @@
-# BỘ TIÊU CHUẨN DCAD — V1.30
+# BỘ TIÊU CHUẨN DCAD — V1.31
+
+Cập nhật trực tuyến 19/12/2026 — [STD-12 V1.7](12_Ghi_doc_XData_va_XRecord.md): bổ sung MASTER tối thiểu với hai AppName `my_tag` (định danh/công nghệ) và `r_tag` (dữ liệu bổ sung để khôi phục); sơ đồ phụ thuộc, phân loại trường, hợp đồng đích TSCR0 R_TAG V1, ví dụ M10×50 và hướng Drestore TOP/SIDE theo thuật toán/thư viện hiện hành. Giữ schema MY_TAG trước đây và reader DPunch V381/legacy theo hợp đồng; chưa chuyển writer/reader hay kiểm thử CAD. Chỉ sửa tài liệu trực tuyến, ZIP tổng V1.17 và mã ứng dụng giữ nguyên.
 
 Cập nhật trực tuyến 18/12/2026 — [STD-05 V1.18](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): thống nhất thư mục theo chức năng, ưu tiên theo loại dữ liệu, tìm dự phòng giới hạn DIRECT DCAD, file chung `share_data.db` và `Theme.db`. STD-06/07/16 chỉ đồng bộ viện dẫn và ca kiểm chứng tương ứng, không tạo quy ước mới. Quy tắc bảo mật/SQLite runtime giữ nguyên. Các bản lưu lịch sử và ZIP V1.17 không đổi; không sửa/build add-in.
 
@@ -70,7 +72,7 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 | 09 | [Hình học, layer, text và DIM](09_Hinh_hoc_layer_text_va_DIM.md) | Theo tính năng |
 | 10 | [Danh mục HoleType và ý nghĩa hình học](10_Danh_muc_HoleType_va_y_nghia_hinh_hoc.md) | Theo tính năng |
 | 11 | [Gap, Dia, Depth và Offset](11_Gap_Dia_Depth_va_Offset.md) | Theo tính năng |
-| 12 | [XData/XRecord và khôi phục hình học dùng chung](12_Ghi_doc_XData_va_XRecord.md) | Bắt buộc khi module ghi/đọc XData hoặc tham gia Drestore |
+| 12 | [XData/XRecord và khôi phục hình học dùng chung — V1.7](12_Ghi_doc_XData_va_XRecord.md) | Bắt buộc khi module ghi/đọc XData hoặc tham gia Drestore |
 | 13 | [Giao diện, icon và Preview](13_Giao_dien_icon_va_Preview.md) | Theo tính năng |
 | 13A | [DCAD UI Contract — Đồng bộ bố cục C# / C++](13A_DCAD_UI_Contract_CSharp_CPP.md) | Bắt buộc khi dùng DCAD UI Studio |
 | 13B | [DCAD Native Dialog — Kiến trúc và trình bày hộp thoại](13B_Quy_chuan_giao_dien_hop_thoai_Native_DCAD.md) | Bắt buộc khi tạo mới/thiết kế lại hộp thoại native; thành phần theo tính năng |
