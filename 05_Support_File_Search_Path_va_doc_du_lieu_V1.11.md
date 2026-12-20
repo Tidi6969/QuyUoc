@@ -1,7 +1,7 @@
 # DCAD-STD-05 — Support File Search Path và phân giải dữ liệu
 
-**Phiên bản:** 1.18  
-**Cập nhật:** 18/12/2026  
+**Phiên bản:** 1.19  
+**Cập nhật:** 20/12/2026  
 **Mức áp dụng:** Bắt buộc theo tài nguyên mà module sử dụng; Setup/QA kiểm theo phạm vi chức năng được triển khai  
 **Hợp đồng:** `DCAD-DATA-DIR-001` — DIRECT-only, ưu tiên theo loại dữ liệu và phạm vi DataManifest
 
@@ -82,9 +82,25 @@ E:\UngDung\DProgram
 | `Dcad.lic` | DUser | Đọc theo hợp đồng bảo mật riêng, không fallback |
 | `sqlite3.dll` | DProgram | Runtime SQLite theo mục 8, không fallback |
 
-- `share_data.db`: bảng `Config` gồm `Key TEXT NOT NULL PRIMARY KEY`, `Value TEXT NOT NULL`, `Description TEXT NOT NULL`. Đọc theo khóa tường minh; `Language` chứa mã số nguyên thập phân không âm để chọn block `Lang_X` đã nhúng theo STD-07; `Theme` chứa ID nguyên dương của giao diện trong `Theme.db`. Không suy từ mô tả, không đọc `Shared_data.Set` hoặc nguồn cũ khi thiếu/sai. Chỉ bắt buộc khóa tương ứng khi tính năng thực sự dùng.
-- `Theme.db`: thông số giao diện dùng chung; tra `themes.id` theo `Config.Theme`, lấy `theme_colors(theme_id, role, rgb)` (RGB nguyên 0xRRGGBB). ID/màu/role không hợp lệ thì báo lỗi chức năng giao diện; không lấy `app_state` làm giao diện hiện hành. Khi đọc Language và Theme trong cùng lượt dùng chung đường dẫn `share_data.db` đã chọn; không ghi DB dùng chung từ add-in chỉ đọc.
+- `share_data.db`: bảng `Config` gồm `Key TEXT NOT NULL PRIMARY KEY`, `Value TEXT NOT NULL`, `Description TEXT NOT NULL`. Đọc theo khóa tường minh; `Language` chứa mã số nguyên thập phân không âm để chọn block `Lang_X` đã nhúng theo STD-07; `Theme` chứa ID nguyên dương của giao diện trong `Theme.db`. Không suy từ mô tả, không đọc `Shared_data.Set` hoặc nguồn cũ khi thiếu/sai. Chỉ đọc khóa tương ứng khi tính năng thực sự dùng; Language/Theme và thuộc tính trình bày là dữ liệu tùy chọn, xử lý theo mục 4.2.
+- `Theme.db`: thông số giao diện dùng chung; tra `themes.id` theo `Config.Theme`, lấy `theme_colors(theme_id, role, rgb)` (RGB nguyên 0xRRGGBB). ID không hợp lệ/không tồn tại thì dùng giao diện mặc định đã nhúng; role thiếu/sai thì dùng giá trị mặc định của role đó, không ảnh hưởng role hợp lệ; không lấy `app_state` làm giao diện hiện hành. Khi đọc Language và Theme trong cùng lượt dùng chung đường dẫn `share_data.db` đã chọn; không ghi DB dùng chung từ add-in chỉ đọc.
 - Không đóng gói/cài lại riêng bản DB chung trên mỗi add-in hoặc ghi đè DB hệ thống đang dùng. Không tự sửa/migrate module cũ hoặc dữ liệu người dùng chỉ vì cập nhật tài liệu. Schema riêng khác chỉ chuyển khi có yêu cầu được duyệt.
+
+### 4.2. Hợp đồng đọc dữ liệu chịu lỗi theo tính năng — DCAD-DATA-READ-001
+
+**Mục tiêu:** dữ liệu không thiết yếu bị thiếu/sai không làm lệnh hoặc module ngừng chạy. Đây là phân loại theo công dụng, không theo tên file hay DB.
+
+1. DataManifest ghi rõ chức năng/khóa hoặc trường sử dụng, kiểu/miền hợp lệ, `Required`, `DefaultBehavior` và giá trị mặc định hoặc nguồn mặc định đã xác nhận. Một DB có thể chứa cả trường bắt buộc và tùy chọn. Không đọc/validate khóa, bảng hay tài nguyên không liên quan chỉ để cho phép lệnh chạy.
+2. Thứ tự: phân giải theo mục 4 chỉ trong DCAD → đọc khóa/trường cần dùng → validate riêng giá trị → sử dụng dữ liệu hợp lệ → nếu thiếu/rỗng/sai kiểu/sai miền/không truy cập được, dùng fallback nội bộ đã công bố nếu an toàn; nếu không có fallback an toàn và thực sự cần thì dừng **chức năng phụ thuộc**. Nếu file hiện hữu nhưng hỏng/sai schema, không nhảy sang bản file khác; chỉ dùng mặc định nội bộ cho dữ liệu tùy chọn hoặc báo lỗi dữ liệu bắt buộc. Không mở rộng thư mục hay thay hợp đồng runtime.
+3. Giá trị trình bày:
+   - `Config.Language`: mặc định `Lang_1` (tiếng Việt); key bản dịch thiếu dùng Lang_0 rồi key theo STD-07. Một mã hợp lệ không bị đổi.
+   - `Config.Theme`: thiếu/sai/ID không tồn tại hoặc Theme.db không đọc được → dùng theme mặc định có sẵn trong module. Role thiếu/sai → dùng mặc định của role, giữ các role hợp lệ.
+   - Màu đối tượng/loại nét trình bày: mặc định module công bố (ví dụ ACI 256 ByLayer, Center nếu được dùng và CAD hỗ trợ; không đổi quy tắc nét biểu thị ý nghĩa kỹ thuật). Không bắt lỗi một khóa màu làm hỏng khóa khác.
+   - Icon/ảnh xem trước: bỏ ảnh lỗi hoặc dùng ảnh mặc định, không chặn mẫu hợp lệ chỉ vì thiếu ảnh; không sửa/xóa ảnh nguồn ngầm.
+   - Settings/Last Used không đọc được: dùng mặc định nhà sản xuất/nội bộ hợp lệ trong bộ nhớ, không ghi đè dữ liệu hỏng; khóa thao tác lưu đích lỗi cho đến khi xử lý có xác nhận. Thiếu file riêng và được phép khởi tạo vẫn theo STD-06.
+4. Dữ liệu quyết định kích thước, ren, vật liệu, dung sai, hình học, thứ tự kỹ thuật, XData/XRecord bắt buộc hoặc giao dịch: không suy đoán hay gán mặc định tùy tiện. Chỉ dùng default/công thức kỹ thuật đã được duyệt theo hợp đồng nghiệp vụ. Thiếu dữ liệu thiết yếu phải dừng trước khi tạo kết quả sai; rollback nếu đã bắt đầu transaction. Với dữ liệu mẫu lỗi chỉ dừng phần sử dụng mẫu lỗi, không khóa các lệnh độc lập.
+5. Cảnh báo recoverable ghi trên Command Line hoặc trạng thái không chặn: module, file/key/role, nguyên nhân và giá trị/chính sách thay thế; tránh lặp thông báo cùng nguyên nhân trong một lượt. Không hiện hộp thoại chặn chỉ vì dữ liệu trình bày sai. Khi đọc lại ở lượt lệnh sau, ưu tiên giá trị nguồn mới hợp lệ. Không báo thành công cho thao tác ghi bị khóa/thất bại.
+6. Fallback là giá trị chạy trong bộ nhớ, không phải tìm file ngoài DCAD, sửa DB chung, tạo DB giả, Reset Factory ngầm, ghi đích khác, nạp runtime thay thế hoặc bỏ kiểm tra bảo mật. Các điều kiện bắt buộc về đích ghi, DLL/EXE, giấy phép, XData và giao dịch vẫn giữ nguyên. Thiếu SQLite chỉ vô hiệu các thao tác thực sự cần DB; tính năng dùng cấu hình tùy chọn qua SQLite được chạy bằng mặc định nếu đủ các phụ thuộc còn lại.
 
 ## 5. Cảnh báo và xử lý lỗi
 
@@ -109,7 +125,7 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 
 ## 6. Kiểm thử bắt buộc theo phạm vi
 
-**Phân lớp:** `SYS` = chạy trong Setup/QA **cấp hệ thống**; `MOD` = chạy khi module/chức năng có phụ thuộc tương ứng (không biến tài nguyên không liên quan thành điều kiện FAIL). Giữ mã ID DIR01–DIR28 để đối chiếu biên bản QA cũ, **điều chỉnh kỳ vọng các ca SYS** theo quy tắc mới. DIR29–DIR33 kiểm phạm vi triển khai, thứ tự tự do, loại trừ root và quyền thao tác; DIR34–DIR38 kiểm tên thư mục cuối và đường dẫn con ứng dụng. DIR39–DIR44 kiểm quy tắc ưu tiên/dự phòng và quyền đọc/ghi V1.18. Các ca xung đột/thiếu DUser DIR04, DIR06, DIR07, DIR21 áp dụng khi DUser là đích/điều kiện bắt buộc theo hợp đồng.
+**Phân lớp:** `SYS` = chạy trong Setup/QA **cấp hệ thống**; `MOD` = chạy khi module/chức năng có phụ thuộc tương ứng (không biến tài nguyên không liên quan thành điều kiện FAIL). Giữ mã ID DIR01–DIR28 để đối chiếu biên bản QA cũ, **điều chỉnh kỳ vọng các ca SYS** theo quy tắc mới. DIR29–DIR33 kiểm phạm vi triển khai, thứ tự tự do, loại trừ root và quyền thao tác; DIR34–DIR38 kiểm tên thư mục cuối và đường dẫn con ứng dụng. DIR39–DIR44 kiểm quy tắc ưu tiên/dự phòng và quyền đọc/ghi; DIR45–DIR50 kiểm hợp đồng dữ liệu chịu lỗi V1.19. Các ca xung đột/thiếu DUser DIR04, DIR06, DIR07, DIR21 áp dụng khi DUser là đích/điều kiện bắt buộc theo hợp đồng.
 
 | ID | Phạm vi | Điều kiện kiểm thử | Kết quả bắt buộc |
 |---|---|---|---|
@@ -121,7 +137,7 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 | DIR06 | SYS/MOD | DUser đã đăng ký nhưng thư mục bị xóa, có phụ thuộc DUser | Cảnh báo thiết lập lại; không tự tạo |
 | DIR07 | SYS/MOD | DUser không truy cập được, có phụ thuộc DUser | Cảnh báo thiết lập lại; không chuyển đích |
 | DIR08 | SYS/MOD | DUser lỗi ghi log | Hiển thị trong CAD, không ghi TEMP/AppData; chỉ FATAL nếu log bắt buộc |
-| DIR09 | SYS/MOD | `share_data.db` thiếu tại mọi DIRECT cho phép, `Config.Language` sai hoặc không có block Lang_X | Cảnh báo thiết lập lại; dừng chức năng cần ngôn ngữ |
+| DIR09 | SYS/MOD | `share_data.db` thiếu tại mọi DIRECT cho phép, `Config.Language` sai hoặc không có block Lang_X | Cảnh báo không chặn; dùng Lang_1; không ghi DB |
 | DIR10 | SYS | Một hay nhiều entry khác xen giữa năm DIRECT hợp lệ | Cấu hình hợp lệ; không bắt buộc liền kề |
 | DIR11 | SYS | Năm DIRECT nằm đầu/giữa/cuối theo vị trí người dùng chọn | Cấu hình hợp lệ; không bắt buộc đặt cuối |
 | DIR12 | SYS/MOD | DData và DUser DIRECT thuộc hai thư mục cha/ổ đĩa khác nhau | Hợp lệ nếu từng tài nguyên cần dùng đạt; không ép cùng nguồn |
@@ -156,7 +172,13 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 | DIR41 | SYS/MOD | File ưu tiên hỏng/không truy cập được, nơi khác hợp lệ | Báo đúng lỗi; không chuyển sang bản khác |
 | DIR42 | MOD | Settings riêng chỉ ở thư mục dự phòng, DUser hợp lệ | Đọc nguồn, khởi tạo DUser nếu manifest cho phép, giữ nguyên nguồn và bản DUser đã có |
 | DIR43 | MOD | DUser không ghi được; DB nguồn chỉ đọc; DLL/LIC chỉ có ngoài vị trí hợp đồng | Không ghi ngoài DUser, không nạp DLL/LIC dự phòng; dừng đúng chức năng |
-| DIR44 | MOD | share_data.db/Theme.db hợp lệ hoặc sai khóa/ID/role | Đọc đúng Language/Theme, không ghi dữ liệu chung; lỗi dừng tính năng phụ thuộc, không dùng SET hoặc app_state |
+| DIR44 | MOD | share_data.db/Theme.db hợp lệ hoặc sai khóa/ID/role | Đọc đúng khóa hợp lệ, dùng mặc định cho phần lỗi, không dùng SET hoặc app_state; không ghi dữ liệu chung |
+| DIR45 | MOD | Theme=0, âm, rỗng, tràn hoặc ID không tồn tại | Dùng theme nội bộ, cảnh báo; lệnh vẫn chạy |
+| DIR46 | MOD | Một role màu UI hoặc khóa màu/nét sai; các trường còn lại đúng | Chỉ thay trường sai, giữ phần hợp lệ; không ghi nguồn |
+| DIR47 | MOD | DB trình bày thiếu/hỏng/khóa hoặc runtime SQLite không khả dụng; lệnh có thể chạy không cần DB | Cảnh báo và dùng mặc định; không nạp DLL khác, không dừng lệnh độc lập |
+| DIR48 | MOD | Settings hoặc ảnh lỗi, dữ liệu hình học hợp lệ | Dùng defaults trong bộ nhớ/bỏ ảnh lỗi; giữ nguồn, không tự ghi đè dữ liệu hỏng |
+| DIR49 | MOD | Dữ liệu hình học bắt buộc sai/thiếu, không có công thức/default được duyệt | Dừng chức năng trước khi sinh hình sai, rollback; chức năng độc lập vẫn chạy |
+| DIR50 | MOD | Đổi khóa sang hợp lệ trước lượt lệnh tiếp theo | Dùng giá trị nguồn mới; cảnh báo lỗi hết, không lưu mặc định vào nguồn |
 
 **Bất biến:** `tên thư mục cuối khớp logic` · `DIRECT-only` · `không ép đủ năm hoặc cùng root` · `DataManifest xác định phạm vi SYS/MOD` · `không FATAL vì tài nguyên không dùng` · `đường dẫn con chỉ theo hợp đồng khai báo` · `dự phòng dữ liệu chỉ theo mục 4, không tìm đệ quy hoặc dự phòng đích ghi/thực thi` · `không giám sát liên tục trong hộp thoại`.
 
@@ -187,7 +209,7 @@ Hướng dẫn: Kiểm tra tệp và thư mục tương ứng;
 1. **Vị trí chuẩn duy nhất:** `<DProgram DIRECT>\sqlite3.dll`, Windows x64. Lấy đúng thư mục `DProgram` từ Support File Search Path CAD/profile đang dùng theo mục 4, không cố định tên ổ, không suy từ thư mục ARX, root DCAD hoặc thư mục cha. Không tìm DLL tại `System32`, `PATH`, current directory, `AppData`, các thư mục logic khác; **không fallback** khi `DProgram` thiếu/hỏng/xung đột. Không tự copy DLL vào thư mục hệ thống.
 2. **Nạp động có kiểm soát:** Module native sử dụng đường dẫn tuyệt đối đã phân giải để gọi `LoadLibraryExW` (hoặc API tương đương của host) và `GetProcAddress` đối với các hàm `sqlite3_*` cần dùng; kiểm tra module nạp được, đúng kiến trúc/phiên bản đã công bố và đầy đủ entry-point trước khi truy cập DB. Nếu Windows đã nạp module cùng tên, phải kiểm tra đường dẫn DLL thực tế, không mặc nhiên coi là đúng runtime DCAD.
 3. **Không tạo phụ thuộc nạp ARX ngoài ý muốn:** Với cơ chế runtime dùng chung này, project **không liên kết trực tiếp** `WinSQLite3.lib` hoặc `sqlite3.lib` theo cách làm Windows buộc nạp `WinSQLite3.dll`/`sqlite3.dll` ngay khi `ARX LOAD`; không dựa vào `winsqlite3.h` và DLL hệ thống làm SQLite runtime. ARX phải có thể đăng ký/nạp lệnh khi chưa có SQLite nếu phần không dùng DB vẫn hoạt động; chỉ khi chạy chức năng cần DB mới kiểm tra và nạp SQLite.
-4. **Lỗi và thông báo:** Khi thiếu DLL, sai kiến trúc/phiên bản, sai đường dẫn hoặc thiếu symbol, hiển thị rõ `DProgram\sqlite3.dll` và lý do, **dừng đúng chức năng cần SQLite**; không gây crash, không hiển thị lỗi ARX mơ hồ và không làm hỏng dữ liệu. Nếu module không có chức năng nào hoạt động độc lập với SQLite, phải công bố rõ giới hạn của module, nhưng vẫn không lách kiểm tra bằng tìm DLL ở vị trí khác.
+4. **Lỗi và thông báo:** Khi thiếu DLL, sai kiến trúc/phiên bản, sai đường dẫn hoặc thiếu symbol, hiển thị rõ `DProgram\sqlite3.dll` và lý do, **dừng đúng thao tác cần SQLite bắt buộc; chức năng chỉ dùng dữ liệu tùy chọn áp dụng mục 4.2**; không gây crash, không hiển thị lỗi ARX mơ hồ và không làm hỏng dữ liệu. Nếu module không có chức năng nào hoạt động độc lập với SQLite, phải công bố rõ giới hạn của module, nhưng vẫn không lách kiểm tra bằng tìm DLL ở vị trí khác.
 5. **Đọc/ghi DB:** `sqlite3.dll` chỉ là bộ máy xử lý; `*.db` vẫn đọc/ghi tại vị trí theo `DataManifest`, phân giải độc lập theo STD-05. Khi sửa dữ liệu dùng prepared statement/binding, transaction, kiểm tra kết quả, commit/rollback và xử lý khóa/bận; không tự ghi đè hoặc ghi DB tại thư mục dự phòng; khởi tạo settings DUser theo mục 4. File DB/ảnh/style và schema riêng không tự thay đổi chỉ vì thay SQLite runtime.
 6. **Đóng gói và phiên bản:** Theo STD-03, dùng một DLL chính thức x64 được cấp trong bộ triển khai DCAD, ghi phiên bản/nguồn/SHA-256 và mức tương thích đã kiểm thử; không tự tải/cài ở lần chạy module. Thay DLL dùng chung cần kiểm thử các add-in phụ thuộc và không thay khi host CAD đang mở.
 7. **DataManifest:** Module có dùng SQLite khai báo `sqlite3.dll` là `RuntimeProgram`, `LogicalFolder=DProgram`, `RelativePath=sqlite3.dll`, owner runtime dùng chung, phiên bản/kiến trúc yêu cầu, `Required` và `DefaultBehavior` **theo chức năng**; các DB `*.db` liệt kê riêng theo folder và quyền `ReadWrite` hoặc `ReadOnly` thực tế. Setup chỉ kiểm runtime này khi triển khai module/chức năng có phụ thuộc SQLite.
