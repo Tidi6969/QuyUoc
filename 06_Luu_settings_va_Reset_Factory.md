@@ -1,7 +1,7 @@
 # DCAD-STD-06 — Lưu settings và Reset Factory
 
-**Phiên bản:** 1.13  
-**Cập nhật:** 18/12/2026  
+**Phiên bản:** 1.14  
+**Cập nhật:** 20/12/2026  
 **Mức áp dụng:** Theo tính năng
 
 
@@ -24,7 +24,7 @@
 
 - **Thiếu settings riêng của module:** khởi tạo hoặc đọc nguồn dự phòng theo STD-05; không sử dụng default để che lỗi cấu hình hệ thống.
 - **Thiếu dữ liệu hệ thống bắt buộc:** cảnh báo yêu cầu thiết lập lại và dừng chức năng DCAD phụ thuộc môi trường; không trích xuất/khôi phục tự động để che lỗi.
-- **File hỏng:** giữ backup, báo tên file/dòng/khóa/lý do; không âm thầm ghi đè bằng default.
+- **File hỏng/không truy cập được:** báo tên file/dòng/khóa/lý do theo STD-05 mục 4.2; nếu settings tùy chọn thì sử dụng mặc định hợp lệ trong bộ nhớ, tiếp tục lệnh độc lập. Giữ file lỗi và khóa lưu vào đích đó; chỉ sửa/khôi phục có xác nhận và backup. Không âm thầm ghi đè bằng default.
 - Dữ liệu chung và quyền đọc/ghi theo STD-05 mục 4.1; không tự tạo/sửa dữ liệu chung để che lỗi.
 
 ## Reset Factory
