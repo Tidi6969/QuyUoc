@@ -1,7 +1,7 @@
 # DCAD-STD-16 — Quy trình QA mã nguồn, Build, kiểm thử và nghiệm thu
 
-**Phiên bản:** 1.24  
-**Cập nhật:** 18/12/2026  
+**Phiên bản:** 1.25  
+**Cập nhật:** 20/12/2026  
 **Mức áp dụng:** Bắt buộc
 
 ## 1. Bộ tiêu chí kỹ thuật QA mã nguồn [CORE]
@@ -53,7 +53,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 **Mỗi package** tối thiểu cần có hoặc khai báo rõ:
 
 - `BuildInfo`: project/version, assembly, package, host target, framework, platform, output, build status và thời điểm/checksum nếu có.
-- `DataManifest`: mỗi tài nguyên thực sự sử dụng: `FileName/ResourceName`, `Type`, `Required`, `LogicalFolder` (nếu dùng Support Path), `AccessMode`, `SourcePath`, `DeployPath`, `Embedded`, `DefaultBehavior`, `OwnerModule`; bổ sung `RelativePath` cho tài nguyên trong thư mục con và hợp đồng vị trí settings/log/job riêng; bổ sung schema/version/encoding khi liên quan. Trường `Required` xác định tính bắt buộc **theo module/chức năng**, không suy ra phụ thuộc vào toàn bộ thư mục DCAD. Các type: `BuildTime`, `RuntimeSystem`, `RuntimeUser`, `RuntimeProgram`, `RuntimeIcon`, `Sample`, `Documentation`.
+- `DataManifest`: mỗi tài nguyên thực sự sử dụng: `FileName/ResourceName`, `Type`, `Required`, `LogicalFolder` (nếu dùng Support Path), `AccessMode`, `SourcePath`, `DeployPath`, `Embedded`, `DefaultBehavior`, `OwnerModule`; bổ sung `RelativePath` cho tài nguyên trong thư mục con và hợp đồng vị trí settings/log/job riêng; bổ sung schema/version/encoding khi liên quan. Trường `Required` xác định tính bắt buộc **theo module/chức năng và trường dữ liệu thực dùng**, không suy ra phụ thuộc vào toàn bộ thư mục DCAD. Với dữ liệu tùy chọn ghi rõ khóa/trường, default, hành vi khi thiếu/sai và bảo toàn nguồn theo STD-05 mục 4.2. Các type: `BuildTime`, `RuntimeSystem`, `RuntimeUser`, `RuntimeProgram`, `RuntimeIcon`, `Sample`, `Documentation`.
 - `Log`: Version/Date/Summary/FilesChanged/CommandsChanged/DataImpact/LanguageImpact/LayerImpact/XDataImpact/Compatibility/BuildResult/KnownIssues.
 - **Checklist trước bàn giao**:
 
@@ -73,7 +73,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
   - [ ] NETLOAD/smoke test thực tế đúng host, ghi PASS/FAIL/NotVerified; kiểm tra Undo/ESC khi có draw/Form.
   - [ ] `DataManifest` liệt kê đúng **các tài nguyên từng module/chức năng thực sự sử dụng** và mức `Required`. Khi chạy module, chỉ kiểm tra các thư mục/tệp bắt buộc trong phạm vi đó. **Không FATAL** vì thiếu `DData`, `DProgram`, `DHelp`, `Dicon`, `DUser` hoặc root `DCAD` nếu module/chức năng không sử dụng. Phân giải DIRECT, ưu tiên, dự phòng và xung đột theo STD-05.
   - [ ] **Setup/QA cấp hệ thống và module** kiểm tài nguyên theo phạm vi chức năng triển khai; không ép đủ năm thư mục, cùng root, liền kề hoặc thứ tự/vị trí. Tên thư mục cuối của entry DIRECT phải khớp logic; `DUser\abc` không thay DUser, root không thay thư mục con. RelativePath ứng dụng phải khai báo rõ, không suy từ entry cha.
-  - [ ] Chạy **DIR01–DIR44** theo phạm vi SYS/MOD của STD-05 hiện hành: không lỗi vì thư mục không dùng; reject PARENT và entry con sai tên cuối; chấp nhận tên cha tự do/khác hoa-thường; kiểm relative path ứng dụng cố định. DIR33 phải xác nhận Setup/QA và module không ép đủ năm khi chỉ cần DUser.
+  - [ ] Chạy **DIR01–DIR50** theo phạm vi SYS/MOD của STD-05 hiện hành: không lỗi vì thư mục không dùng; reject PARENT và entry con sai tên cuối; chấp nhận tên cha tự do/khác hoa-thường; kiểm relative path ứng dụng cố định. DIR33 phải xác nhận Setup/QA và module không ép đủ năm khi chỉ cần DUser.
   - [ ] Module dùng DUser phải dùng resolver thống nhất theo STD-05. Lỗi ghi log hiển thị trong CAD; không đổi đích hoặc FATAL giả. Tài nguyên ngôn ngữ theo STD-05/07; fallback Lang_0 chỉ áp dụng key bản dịch thiếu. Log BUILD tuân theo STD-04.
   - [ ] 6 ngôn ngữ và font thể hiện không lỗi trên host mục tiêu nếu phần mềm có text/UI.
   - [ ] Khi dùng ngôn ngữ DCAD, kiểm nguồn và khóa theo STD-05, block ngôn ngữ và LANG01–LANG08 theo STD-07.
@@ -96,7 +96,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 | STD-02 | Một command; tách module; không pha API host | Danh sách command từ source, đối chiếu dependency và reference |
 | STD-03 | Cây riêng host, basename không suffix, portable chia host, không có artifact CAD ngoài phạm vi | ZIP, tên binary, cây `Dprogram/<Host>/`, Reference/manifest |
 | STD-04 | Build đúng Reference từng host; artifact DLL/ARX/GRX mới không suffix, publish chia host; màu/pause/log | Log, `ERRORLEVEL`, so tên file, kiểm ghi đè và màu/`NO_COLOR` |
-| STD-05 | Phân loại, ưu tiên đọc, tìm dự phòng, đích ghi và giới hạn DIRECT theo STD-05 | DataManifest; DIR01–DIR44 theo phạm vi; thử thiếu/hỏng/trùng tệp và nguồn ngoài DCAD |
+| STD-05 | Phân loại, ưu tiên đọc, tìm dự phòng, đích ghi và giới hạn DIRECT theo STD-05 | DataManifest; DIR01–DIR50 theo phạm vi; thử thiếu/hỏng/trùng tệp và nguồn ngoài DCAD |
 | STD-06 | Khi tính năng dùng DUser: Save/Last Used/Factory đúng DUser, atomic + backup | File trước/sau Save/Cancel/Fail/Restore, test lỗi quyền và file hỏng |
 | STD-07 | Nguồn dữ liệu ngôn ngữ theo STD-05; block ngôn ngữ và Unicode theo STD-07 | LANG01–LANG08; đối chiếu lang.dat, ảnh/text trong CAD |
 | STD-08 | Đúng command/selection/typed input; ESC không để state rác | NETLOAD và thao tác thực tế với đối tượng/ESC từng host |
