@@ -1,4 +1,6 @@
-# BỘ TIÊU CHUẨN DCAD — V1.31
+# BỘ TIÊU CHUẨN DCAD — V1.32
+
+Cập nhật trực tuyến 20/12/2026 — [STD-05 V1.19](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): bổ sung DCAD-DATA-READ-001 / mục 4.2, đọc từng trường theo chức năng, fallback mặc định trong bộ nhớ cho dữ liệu tùy chọn sai/thiếu, cảnh báo không chặn, không ghi đè nguồn. Chỉ dừng chức năng thiếu dữ liệu bắt buộc không có thay thế an toàn. STD-06 V1.14, STD-07 V1.14, STD-15 V1.12 và STD-16 V1.25 đồng bộ hợp đồng và QA DIR45–DIR50; giữ nguyên DIRECT, đích ghi và bảo mật. Áp dụng cho các module khi triển khai; ZIP lịch sử V1.17 không đổi, không tự sửa các add-in khác.
 
 Cập nhật trực tuyến 19/12/2026 — [STD-12 V1.7](12_Ghi_doc_XData_va_XRecord.md): bổ sung MASTER tối thiểu với hai AppName `my_tag` (định danh/công nghệ) và `r_tag` (dữ liệu bổ sung để khôi phục); sơ đồ phụ thuộc, phân loại trường, hợp đồng đích TSCR0 R_TAG V1, ví dụ M10×50 và hướng Drestore TOP/SIDE theo thuật toán/thư viện hiện hành. Giữ schema MY_TAG trước đây và reader DPunch V381/legacy theo hợp đồng; chưa chuyển writer/reader hay kiểm thử CAD. Chỉ sửa tài liệu trực tuyến, ZIP tổng V1.17 và mã ứng dụng giữ nguyên.
 
