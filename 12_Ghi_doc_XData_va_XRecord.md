@@ -1,7 +1,7 @@
 # DCAD-STD-12 — Ghi, đọc XData/XRecord và khôi phục hình học dùng chung
 
-**Phiên bản:** 1.7  
-**Ngày cập nhật:** 19/12/2026  
+**Phiên bản:** 1.8  
+**Ngày cập nhật:** 21/12/2026  
 **Mức áp dụng:** BẮT BUỘC khi module ghi/đọc XData hoặc tham gia khôi phục bằng Drestore.  
 **Nguồn thiết kế:** MASTER XData Dtscr1 V84 (TSCR0 schema 4), đối chiếu DTSCR V119 và thiết kế rút gọn ngày 19/12/2026; DPunch V381/V382 ở Phụ lục A.  
 **Trạng thái áp dụng:** Chuẩn cho các writer/reader **được triển khai mới**. Việc cập nhật tài liệu không tự nâng schema trong DLL/ARX hiện có, không sửa DWG cũ.
@@ -16,7 +16,7 @@
 |---|---|
 | `my_tag` (MY_TAG theo hành vi RegApp của CAD) | Định danh Tok0/Tok1, thông số công nghệ chính và những dữ liệu thực sự cần cho nghiệp vụ DCAD. Giữ ngữ nghĩa PRIMARY và XData riêng của từng lỗ. |
 | `r_tag` | XData bổ sung phục vụ khôi phục trên chính MASTER; có phiên bản cấu trúc. Chỉ lưu thông số còn thiếu để dựng lại hình từ PRIMARY và dữ liệu công nghệ. |
-| DData / DUser | Đọc dữ liệu tiêu chuẩn, danh mục và cấu hình tại thời điểm dựng lại theo STD-05 và DataManifest. |
+| DData | Đọc dữ liệu tiêu chuẩn, danh mục và cấu hình tại thời điểm dựng lại theo STD-05 và DataManifest. |
 | Thuật toán add-in | Tính thông số trung gian, dựng hình, gán layer/màu/nét và sinh XData của từng đối tượng. |
 | Drestore | Nhận dạng, giải mã và kiểm tra MASTER; gọi lại bộ dựng hình đúng loại chi tiết, cho chọn hình chiếu và vị trí đặt. |
 

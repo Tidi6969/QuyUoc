@@ -1,14 +1,14 @@
 # DCAD-STD-06 — Lưu settings và Reset Factory
 
-**Phiên bản:** 1.14  
-**Cập nhật:** 20/12/2026  
+**Phiên bản:** 1.15  
+**Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Theo tính năng
 
 
-## Lưu cấu hình DUser an toàn
+## Lưu cấu hình DData an toàn
 
 1. Vị trí ưu tiên, tìm dự phòng dữ liệu và đích ghi settings theo [STD-05, mục 4](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md#4-nguồn-và-quy-trình-phân-giải-direct-only). Chỉ dùng resolver chung; không tự đặt quy tắc tìm/ghi khác.
-2. Đọc settings, ghi settings và log sử dụng kết quả phân giải theo STD-05 trong lượt lệnh. Nếu DUser không cho phép ghi log, hiển thị lỗi trên giao diện/Command Line, không chuyển đích. Không kiểm tra lại Support Path mỗi lần nhấn Lưu trong form.
+2. Đọc settings, ghi settings và log sử dụng kết quả phân giải theo STD-05 trong lượt lệnh. Nếu DData không cho phép ghi log, hiển thị lỗi trên giao diện/Command Line, không chuyển đích. Không kiểm tra lại Support Path mỗi lần nhấn Lưu trong form.
 3. Validate schema, encoding, số, phạm vi và khóa trước khi ghi.
 4. Ghi file tạm **cùng thư mục và cùng ổ đĩa**; flush, đóng file và kiểm tra lại khi dữ liệu quan trọng.
 5. Thay thế bằng phương thức an toàn có **backup**; nếu lỗi phải giữ bản cũ. Không xóa đích trước rồi chép file mới.
@@ -30,11 +30,11 @@
 ## Reset Factory
 
 - Là **lệnh/hành động riêng có xác nhận**, không được thực hiện ngầm khi tìm hoặc đọc file.
-- Sử dụng thư mục đích được phân giải theo DCAD-DATA-DIR-001 cho lượt thao tác Reset Factory; không tự tạo `DUser`/`DData` dưới một Support Path bất kỳ và không đổi nơi restore khi đích đã chọn bị lỗi.
+- Sử dụng thư mục đích được phân giải theo DCAD-DATA-DIR-001 cho lượt thao tác Reset Factory; không tự tạo `DData` dưới một Support Path bất kỳ và không đổi nơi restore khi đích đã chọn bị lỗi.
 - Chỉ dùng đúng bộ factory canonical của **dự án hiện tại** được khai báo trong DataManifest, có version/schema và kiểm tra tính toàn vẹn.
 - Sao lưu file tùy chỉnh trước restore; ghi thay thế an toàn; thông báo những tệp sẽ bị thay đổi.
 - Không tự tạo factory giả, không lấy bộ mặc định của dự án khác hoặc dùng Factory để chữa lỗi build.
 
 ## Hợp đồng settings portable riêng của module
 
-Các yêu cầu DUser ở trên áp dụng cho settings được khai báo lưu tại DUser; không chuyển settings có hợp đồng vị trí riêng về DUser. DNesting V49 lưu `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` cạnh đúng `DProgram\Dnest\Dnest.exe` đã chọn. CAD phân giải DProgram DIRECT trước, sau đó dùng relative path cố định; Desktop độc lập dùng thư mục EXE của chính nó. Nguồn chọn ngôn ngữ CAD theo STD-05/07 hiện hành. Ghi an toàn/backup và báo lỗi vẫn áp dụng; không tự đổi sang DUser, TEMP hoặc AppData để cứu lỗi lưu. Các vị trí log/job riêng chỉ dùng khi đã được hợp đồng module khai báo; không dùng làm settings fallback. Chi tiết entry cuối và relative path ở STD-05.
+Settings, Last Used, log và job thuộc DCAD phải lưu tại DData theo STD-05, kể cả settings của DNesting khi tích hợp CAD. Ba file `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` trước đây cạnh EXE phải chuyển theo kế hoạch migration được duyệt; không tự lấy DProgram làm đích ghi dự phòng. Ứng dụng portable độc lập không sử dụng dữ liệu DCAD được giữ dữ liệu nội bộ trong cây ứng dụng. Ghi an toàn, backup, phân quyền từng file và xử lý lỗi theo STD-05/06.

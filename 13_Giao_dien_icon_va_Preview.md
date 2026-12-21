@@ -1,7 +1,7 @@
 # DCAD-STD-13 — Giao diện, icon và Preview
 
-**Phiên bản:** 1.9
-**Cập nhật:** 20/11/2026  
+**Phiên bản:** 1.10
+**Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Theo tính năng
 
 
@@ -16,7 +16,7 @@
 
 ## Icon, logo và tài nguyên
 
-- Icon/logo nguồn nằm trong `icon` của project; nếu deploy ngoài DLL thì dùng thư mục logic `Dicon`, có khai báo trong DataManifest.
+- Icon/logo nguồn nằm trong `icon` của project; nếu deploy ngoài DLL thì dùng thư mục logic `DData`, có khai báo trong DataManifest.
 - Không dùng đường dẫn tuyệt đối tùy máy, không phụ thuộc file ảnh trong source tree khi chạy production.
 - Màu sắc, kích thước icon và bộ nhận diện áp theo theme dự án đã phê duyệt; không ép đổi giao diện của module đang hoạt động ổn định chỉ để đồng bộ hình thức.
 
@@ -24,7 +24,7 @@
 
 - **BẮT BUỘC đối với hộp thoại WinForms do module DCAD tự tạo:** khi có logo DCAD đã phê duyệt, sử dụng icon đó tại thanh tiêu đề (Form.Icon/ShowIcon), thay icon mặc định thừa kế từ host CAD. Không thay icon, tài nguyên hay cửa sổ chính của AutoCAD/GstarCAD.
 - Chỉ sử dụng bộ nhận diện chính thức được phê duyệt, không tự vẽ hoặc suy diễn logo. Nếu thiếu/sai tài nguyên đã duyệt, ghi NotVerified cho mục nhận diện, không nhận là đã thay thành công.
-- **BẮT BUỘC nhúng logo DCAD vào DLL:** tệp logo chính thức đã phê duyệt (ví dụ `DcadLogo.ico`) đặt trong thư mục nguồn `icon/` của **từng project/host**, khai báo `EmbeddedResource` với tên resource nhất quán và nạp từ assembly khi tạo form. Khi chạy, **không** đọc logo từ `Dicon`, `DUser`, thư mục chương trình, thư mục source hoặc đường dẫn tuyệt đối; file ICO bên ngoài không phải điều kiện để mở hộp thoại. Việc sử dụng `Dicon` cho **tài nguyên khác logo DCAD** chỉ được phép theo DataManifest/STD-05/16 khi có yêu cầu đã duyệt.
+- **BẮT BUỘC nhúng logo DCAD vào DLL:** tệp logo chính thức đã phê duyệt (ví dụ `DcadLogo.ico`) đặt trong thư mục nguồn `icon/` của **từng project/host**, khai báo `EmbeddedResource` với tên resource nhất quán và nạp từ assembly khi tạo form. Khi chạy, **không** đọc logo từ `DData`, thư mục chương trình, thư mục source hoặc đường dẫn tuyệt đối; file ICO bên ngoài không phải điều kiện để mở hộp thoại. Việc sử dụng `DData` cho **tài nguyên khác logo DCAD** chỉ được phép theo DataManifest/STD-05/16 khi có yêu cầu đã duyệt.
 - **BẮT BUỘC áp dụng logo cho cửa sổ DIALOG thực tế:** gán `Form.Icon` và `ShowIcon=true` đối với form có thanh tiêu đề. Nếu host/Windows có thể gán lại biểu tượng khi tạo handle hoặc hiện form, đăng ký xử lý ở `HandleCreated` và `Shown` để áp dụng lại; khi cần, gửi `WM_SETICON` cho **chính handle của form DCAD** với cả `ICON_SMALL` và `ICON_BIG`. Quản lý vòng đời của `Icon`/handle đúng cách, không rò rỉ GDI và không ghi đè biểu tượng cửa sổ chính của AutoCAD/GstarCAD.
 - **Đổi logo trong các lần phát hành sau:** lấy tệp ICO mới **được người dùng phê duyệt**, thay đúng tệp nguồn ở `icon/` của các nhánh CAD liên quan, giữ tên resource/hợp đồng nạp trừ khi có chỉ định khác, build lại DLL của từng host, rồi kiểm tra rằng tài nguyên mới được nhúng và được hiển thị thật. Không được tự thiết kế logo thay thế hoặc đổi logo mà không được giao.
 - Chỉ hiển thị icon taskbar DCAD đối với cửa sổ riêng có taskbar button. Form con hoặc modal đang `ShowInTaskbar=false` không bị ép hiển thị trên taskbar.

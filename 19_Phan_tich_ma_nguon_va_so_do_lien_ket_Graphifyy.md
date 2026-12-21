@@ -1,8 +1,8 @@
 # DCAD-STD-19 — Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy
 
 **Mã quy ước:** 19  
-**Phiên bản:** 1.1  
-**Ngày cập nhật:** 03/12/2026  
+**Phiên bản:** 1.2  
+**Ngày cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc khi AI khảo sát, thiết kế, viết, sửa hoặc rà soát mã nguồn DCAD, theo STD-18.  
 **Trạng thái triển khai:** Kho nguồn DCAD và baseline đã xác minh (GR01 PASS); cài đặt offline, phân tích và QA thực tế GR02–GR08 chưa xác minh.  
 **Lưu ý:** Đây là STD-19 mới; nội dung bản quyền STD-19 cũ đã rút, không khôi phục.
@@ -88,7 +88,7 @@ Không cần quét lại toàn bộ nếu graph baseline được chứng minh c
 
 - Output chuẩn: `graphify-out/graph.json` (dữ liệu graph), `graph.html` (sơ đồ tương tác), `GRAPH_REPORT.md` (báo cáo). Kiểm tra output thực sự sinh ra; không tạo file giả nếu chế độ chạy không sinh đủ.
 - Lưu baseline/final và báo cáo tác động trong hồ sơ QA development, gắn module, version, source commit/SHA-256, tool version/commit, tham số, ignore, thời điểm, host và trạng thái. So sánh theo định danh ổn định (file/symbol/relation), không dựa riêng vào ID hoặc vị trí bố cục graph.
-- Graph thuộc source nội bộ: chỉ lưu cùng repo được phép truy cập, đã rà dữ liệu nhạy cảm; không công khai graph DCAD hoặc đưa vào DProgram/DData/DUser/Dicon/Dhelp runtime của khách hàng. Nếu chưa có quyền lưu an toàn thì báo NotVerified và giữ evidence local.
+- Graph thuộc source nội bộ: chỉ lưu cùng repo được phép truy cập, đã rà dữ liệu nhạy cảm; không công khai graph DCAD hoặc đưa vào DProgram/DData/DHelp runtime của khách hàng. Nếu chưa có quyền lưu an toàn thì báo NotVerified và giữ evidence local.
 - Mỗi liên kết phân biệt `EXTRACTED` (trích xuất), `INFERRED` (suy luận); nếu chưa kiểm tra source/runtime thì không tự nâng mức tin cậy. Ghi rõ quan hệ kiểm tra thủ công, quan hệ chưa xác định và giới hạn bao phủ.
 
 ## 7. QA nghiệm thu công cụ trước khi chuẩn hóa triển khai

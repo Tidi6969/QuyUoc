@@ -1,7 +1,7 @@
 # DCAD-STD-03 — Cấu trúc thư mục và đóng gói phần mềm
 
-**Phiên bản:** 1.18  
-**Cập nhật:** 19/11/2026  
+**Phiên bản:** 1.19  
+**Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc
 
 ## Một cây project cho một CAD mục tiêu
@@ -25,11 +25,11 @@
 - Với **AutoCAD**, managed dùng `accoremgd.dll`, `acdbmgd.dll`, `acmgd.dll` đúng đời CAD, `Private=False`; nguồn tra cứu mặc định là Reference chung **đúng host** tại máy build (xem cuối tài liệu), có thể chứa nhiều tầng thư mục. Không đóng gói các DLL CAD tham chiếu vào `bin`/runtime.
 - Với **GstarCAD 2027**, sử dụng SDK và Reference của đúng GstarCAD 2027; không copy bộ tham chiếu Autodesk sang.
 - **Phạm vi CAD được hỗ trợ:** AutoCAD 2022, AutoCAD 2025 và GstarCAD 2027. Chỉ tạo và đóng gói các cây project thuộc target đã được duyệt trong danh sách này. Không tạo, phục hồi hoặc giữ lại cây source, SDK/Reference, `.sln/.csproj`, DLL, cấu hình build, script, log hay manifest dành riêng cho target ngoài phạm vi giao của dự án.
-- `Runtime` chỉ là nguồn đóng gói dữ liệu; dữ liệu chạy thực tế ở `DData`, `DUser`, `DProgram`, `DHelp`, `Dicon` theo DataManifest. `lang.dat` được nhúng DLL từ `Buildtime`. Các thư mục vận hành DCAD phải được đăng ký trực tiếp theo DCAD-STD-05; không sử dụng đường dẫn root để suy ra thư mục con.
+- `Runtime` chỉ là nguồn đóng gói dữ liệu; dữ liệu chạy thực tế ở `DData`, `DProgram`, `DHelp` theo DataManifest. `lang.dat` được nhúng DLL từ `Buildtime`. Các thư mục vận hành DCAD phải được đăng ký trực tiếp theo DCAD-STD-05; không sử dụng đường dẫn root để suy ra thư mục con.
 
 ## Cấu hình môi trường dữ liệu CAD
 
-**Setup/QA và module CAD** kiểm các tài nguyên thật sự sử dụng trong phạm vi cấu hình/chức năng theo `DataManifest`; không yêu cầu đủ năm thư mục nếu không dùng. Entry DIRECT phải có tên thư mục cuối là `DData`, `DUser`, `DProgram`, `Dicon` hoặc `Dhelp` (không phân biệt hoa/thường trên Windows); không yêu cầu thứ tự/vị trí, liền kề, cùng root hay entry root `DCAD`. `DUser\abc` không phải entry DUser; chỉ đăng ký root cũng không hợp lệ thay DUser. Đường dẫn con ứng dụng phải khai báo riêng, ví dụ từ DProgram DIRECT đến `Dnest\Dnest.exe`; không tìm đệ quy hoặc chấp nhận entry con thay entry logic. Áp dụng STD-05 hiện hành. Đây là đường dẫn runtime, khác cây `Runtime`, `icon`, `Buildtime` của source.
+**Setup/QA và module CAD** kiểm tài nguyên theo DataManifest và STD-05 hiện hành: chỉ ba tên logic `DData`, `DProgram`, `DHelp`; không ép đủ ba khi không dùng. DData chứa cả dữ liệu chỉ đọc và đọc/ghi, giấy phép, settings và icon rời; DProgram chứa mã thực thi/DLL/portable; DHelp chứa tài liệu trợ giúp. Không nhận root hay entry con thay DIRECT. Đây là đường dẫn runtime, khác cây `Runtime`, `icon`, `Buildtime` của source.
 
 ## ZIP phần mềm đa phiên bản
 
@@ -84,7 +84,7 @@ Mỗi module giữ **một tên gốc ổn định** cho Module, ZIP và project
 - **Áp dụng riêng cho ARX/GRX native khi người dùng đã cung cấp thư mục SDK dùng chung.** Giữ nguyên bộ SDK/cây `inc`, `lib-x64`, `arx/inc`... của nhà phát hành trong thư mục máy build; ZIP source không cần chứa bản sao SDK lớn. Không giữ thư mục Reference trong ZIP, kể cả thư mục rỗng.
 - Root Reference mặc định trên máy build cho **managed và native**: `D:\000\Dependencies\Reference\Autocad 2022`, `D:\000\Dependencies\Reference\Autocad 2025`, `D:\000\Dependencies\Reference\GstarCAD 2027`. Chỉ override bằng cấu hình tường minh có log. Tìm sâu trong phạm vi host để xác định DLL managed hoặc gốc SDK native; không fallback sang thư viện của CAD khác.
 - Build phải kiểm tra **một bộ SDK hoàn chỉnh và đúng host** trước khi compiler chạy; không ghép `.h`/`.lib` từ nhiều bộ, không fallback sang SDK host khác. ZIP không nhúng SDK là **source/chờ build** nếu chưa có bằng chứng build; không gọi thành phẩm đã biên dịch.
-- `Reference` của **C# managed** giữ hợp đồng thư viện host chính xác và không sao chép DLL CAD tham chiếu vào `bin` hay triển khai runtime. SDK native máy build khác năm thư mục dữ liệu/Support Path CAD tại STD-05.
+- `Reference` của **C# managed** giữ hợp đồng thư viện host chính xác và không sao chép DLL CAD tham chiếu vào `bin` hay triển khai runtime. SDK native máy build khác ba thư mục logic/Support Path CAD tại STD-05.
 
 ## Cập nhật 19/11/2026 — Bỏ hậu tố CAD khi build
 
@@ -94,7 +94,7 @@ Mỗi module giữ **một tên gốc ổn định** cho Module, ZIP và project
 ## Bổ sung 19/11/2026 — SQLite Runtime dùng chung cho các add-in DCAD
 
 - Khi module sử dụng SQLite, **runtime chuẩn của DCAD là một tệp `sqlite3.dll` Windows x64 dùng chung**, triển khai trực tiếp tại thư mục logic `DProgram` đã đăng ký theo STD-05. Không cài SQLite vào `System32`, không bắt buộc ổ `C:`, không cần cài đặt SQLite/SQL Server hoặc chạy dịch vụ cơ sở dữ liệu trên máy dùng CAD.
-- **Chỉ một bản runtime dùng chung** cho các add-in cùng môi trường CAD. Gói từng module khai báo phụ thuộc trong `DataManifest`, **không tự đóng gói/cài lại mỗi module một bản DLL trùng nhau**; bộ triển khai chung của DCAD đảm trách cấp phát runtime một lần. Không thay các tệp `.db` bằng DLL: dữ liệu vẫn là tệp riêng tại thư mục đã khai báo (`DData`/`DUser`, v.v.).
+- **Chỉ một bản runtime dùng chung** cho các add-in cùng môi trường CAD. Gói từng module khai báo phụ thuộc trong `DataManifest`, **không tự đóng gói/cài lại mỗi module một bản DLL trùng nhau**; bộ triển khai chung của DCAD đảm trách cấp phát runtime một lần. Không thay các tệp `.db` bằng DLL: dữ liệu vẫn là tệp riêng tại thư mục đã khai báo (`DData`).
 - `sqlite3.dll` là **thư viện chạy**; `sqlite3.h` và tệp dành cho biên dịch, nếu cần, là **đầu vào build**, không phải file cài đặt runtime. Bản dùng chung phải có nguồn chính thức, phiên bản/kiến trúc x64 và SHA-256 được ghi nhận; giữ phiên bản đã kiểm thử thay vì tự nâng cấp mỗi khi build một add-in.
 - Cài đặt/cập nhật DLL dùng chung chỉ theo thao tác triển khai có chủ đích: kiểm tra bản hiện có, không ghi đè khi AutoCAD/GstarCAD đang sử dụng, không tự tải hoặc thay bản DLL trong khi chạy CAD, kiểm chứng các module phụ thuộc trước khi thay phiên bản. Nếu DLL đã có và đúng phiên bản/chữ ký kiểm tra thì giữ nguyên.
 - **Không coi mọi module phải phụ thuộc SQLite.** Module không dùng SQLite không phải kiểm `DProgram\sqlite3.dll`. Module dùng SQLite phải thực hiện cơ chế nạp và xử lý thiếu runtime tại STD-05; kiểm chứng theo STD-16.

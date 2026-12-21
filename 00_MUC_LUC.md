@@ -1,4 +1,8 @@
-# BỘ TIÊU CHUẨN DCAD — V1.32
+# BỘ TIÊU CHUẨN DCAD — V1.33
+
+Cập nhật trực tuyến 21/12/2026 — [STD-05 V1.20](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): hệ thống chỉ còn `DData`, `DProgram`, `DHelp`; loại bỏ DUser/DIcon khỏi runtime. DData chứa mọi dữ liệu DCAD bao gồm settings, share_data.db, Theme.db, icon rời, log, Dcad.lic; DProgram chứa mã thực thi, DHelp chứa tài liệu trợ giúp. Đồng bộ các quy ước liên quan và QA DIR51–DIR54; giữ nguyên bảo mật, schema và quy tắc DIRECT. Chỉ sửa tài liệu trực tuyến; ZIP lịch sử giữ nguyên; phần mềm, migration và Gate/Client chưa được triển khai/kiểm thử.
+
+Các mục cập nhật theo ngày bên dưới là lịch sử; nếu khác với STD-05 V1.20, áp dụng bản hiện hành.
 
 Cập nhật trực tuyến 20/12/2026 — [STD-05 V1.19](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): bổ sung DCAD-DATA-READ-001 / mục 4.2, đọc từng trường theo chức năng, fallback mặc định trong bộ nhớ cho dữ liệu tùy chọn sai/thiếu, cảnh báo không chặn, không ghi đè nguồn. Chỉ dừng chức năng thiếu dữ liệu bắt buộc không có thay thế an toàn. STD-06 V1.14, STD-07 V1.14, STD-15 V1.12 và STD-16 V1.25 đồng bộ hợp đồng và QA DIR45–DIR50; giữ nguyên DIRECT, đích ghi và bảo mật. Áp dụng cho các module khi triển khai; ZIP lịch sử V1.17 không đổi, không tự sửa các add-in khác.
 
@@ -74,7 +78,7 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 | 09 | [Hình học, layer, text và DIM](09_Hinh_hoc_layer_text_va_DIM.md) | Theo tính năng |
 | 10 | [Danh mục HoleType và ý nghĩa hình học](10_Danh_muc_HoleType_va_y_nghia_hinh_hoc.md) | Theo tính năng |
 | 11 | [Gap, Dia, Depth và Offset](11_Gap_Dia_Depth_va_Offset.md) | Theo tính năng |
-| 12 | [XData/XRecord và khôi phục hình học dùng chung — V1.7](12_Ghi_doc_XData_va_XRecord.md) | Bắt buộc khi module ghi/đọc XData hoặc tham gia Drestore |
+| 12 | [XData/XRecord và khôi phục hình học dùng chung — V1.8](12_Ghi_doc_XData_va_XRecord.md) | Bắt buộc khi module ghi/đọc XData hoặc tham gia Drestore |
 | 13 | [Giao diện, icon và Preview](13_Giao_dien_icon_va_Preview.md) | Theo tính năng |
 | 13A | [DCAD UI Contract — Đồng bộ bố cục C# / C++](13A_DCAD_UI_Contract_CSharp_CPP.md) | Bắt buộc khi dùng DCAD UI Studio |
 | 13B | [DCAD Native Dialog — Kiến trúc và trình bày hộp thoại](13B_Quy_chuan_giao_dien_hop_thoai_Native_DCAD.md) | Bắt buộc khi tạo mới/thiết kế lại hộp thoại native; thành phần theo tính năng |
@@ -82,8 +86,8 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 | 15 | [Xử lý lỗi và HARD STOP](15_Xu_ly_loi_va_HARD_STOP.md) | Bắt buộc |
 | 16 | [QA mã nguồn, Build, kiểm thử và nghiệm thu](16_DataManifest_BuildInfo_va_QA.md) | Bắt buộc |
 | 17 | [Autoupdate — Tự động build, đồng bộ GitHub và ghi nhận xác nhận OK](17_Autoupdate.md) | Bắt buộc khi cập nhật GitHub hoặc người dùng xác nhận phiên bản OK |
-| 18 | [Nguyên tắc AI lập trình theo Karpathy — V1.5](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code; AI-19 khi thiết kế/cải tiến |
-| 19 | [Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy — V1.1](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) | Bắt buộc theo STD-18; GR01 PASS; GR02–GR08 NotVerified |
+| 18 | [Nguyên tắc AI lập trình theo Karpathy — V1.6](18_Karpathy_Guidelines_cho_AI_lap_trinh.md) | Bắt buộc khi AI phân tích/viết/sửa/rà soát code; AI-19 khi thiết kế/cải tiến |
+| 19 | [Phân tích mã nguồn và sơ đồ liên kết bằng Graphifyy — V1.2](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) | Bắt buộc theo STD-18; GR01 PASS; GR02–GR08 NotVerified |
 | 20 | [Bàn giao Key và tích hợp bản quyền Add-in DCAD](20_Quy_uoc_ban_giao_key_Addin.md) | Bắt buộc khi bàn giao bộ tích hợp và tích hợp Add-in theo hợp đồng đã xác nhận |
 | 20.1 | [Mã hóa chống dịch ngược (Tạm thời)](20.1_Ma_hoa_chong_dich_nguoc_Tam_thoi.md) | Nghiên cứu/phát triển; chưa áp dụng production |
 
@@ -94,7 +98,7 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 3. Khi khác biệt giữa chuẩn hiện hành và dữ liệu cũ: writer sử dụng canonical schema đã công bố; reader chỉ đọc legacy qua nhánh tương thích.
 4. Các trạng thái Build, NETLOAD và runtime phải ghi đúng kết quả đã kiểm chứng; chưa chạy thì để `NotVerified`.
 5. Mỗi lần cập nhật phát hành **một ZIP tổng mới**, chỉ gồm các file quy chuẩn `.md` độc lập tại root; số phiên bản gói và phiên bản riêng từng tài liệu được ghi rõ, không buộc tài liệu không sửa phải tăng phiên bản.
-6. Các tên `DData`, `DUser`, `DProgram`, `Dicon`, `Dhelp` phải là **thành phần thư mục cuối cùng của đường dẫn đăng ký trực tiếp** trong Support File Search Path; không phải năm entry ở cuối danh sách. Không bắt buộc đủ cả năm, liền kề, cùng thư mục cha hay thứ tự/vị trí cụ thể. Setup/QA và module chỉ yêu cầu các tài nguyên của phạm vi đang kiểm tra theo `DataManifest`; không `FATAL` vì thư mục không dùng. Không tìm xuống từ root/cha hoặc chấp nhận entry kết thúc bằng thư mục con khác. Chỉ phân giải đầu lượt lệnh. Đường dẫn tương đối bên trong thư mục logic, ví dụ `DProgram\Dnest\Dnest.exe`, phải được quy định riêng trong DataManifest; chi tiết STD-05/06/16.
+6. Các tên `DData`, `DProgram`, `DHelp` phải là **thành phần thư mục cuối cùng của đường dẫn đăng ký trực tiếp** trong Support File Search Path; không phải ba entry ở cuối danh sách. Không bắt buộc đủ cả ba, liền kề, cùng thư mục cha hay thứ tự/vị trí cụ thể. Setup/QA và module chỉ yêu cầu các tài nguyên của phạm vi đang kiểm tra theo `DataManifest`; không `FATAL` vì thư mục không dùng. Không tìm xuống từ root/cha hoặc chấp nhận entry kết thúc bằng thư mục con khác. Chỉ phân giải đầu lượt lệnh. Đường dẫn tương đối bên trong thư mục logic, ví dụ `DProgram\Dnest\Dnest.exe`, phải được quy định riêng trong DataManifest; chi tiết STD-05/06/16.
 
 7. Khi sửa/tạo bản phần mềm mới qua ChatGPT: nếu không chỉ định baseline, tự lấy phiên bản gần nhất đã lưu của đúng module trên GitHub; nếu không chỉ định phiên bản đích, tự tăng số phiên bản lớn nhất đã lưu đúng 1 (`V49 → V50`). Không hỏi lại chỉ để chọn số mặc định. Lưu bản mới độc lập, giữ bản cũ và tách bản mới nhất đã lưu khỏi bản đã nghiệm thu; chi tiết STD-01/17. Chỉ lưu bản gốc hoặc sửa tài liệu không tự làm tăng version phần mềm.
 
@@ -145,14 +149,14 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 
 ## Cập nhật V1.17 — 15/11/2026
 
-- Chuyển nguồn chọn ngôn ngữ DCAD sang `DUser/Shared_data.Set`: đọc đúng dòng 1, lấy số nguyên không âm trong `[]`, không dùng file cũ hoặc fallback English khi cấu hình sai.
+- (Lịch sử, đã thay bằng share_data.db tại DData) Chuyển nguồn chọn ngôn ngữ DCAD sang `DUser/Shared_data.Set`: đọc đúng dòng 1, lấy số nguyên không âm trong `[]`, không dùng file cũ hoặc fallback English khi cấu hình sai.
 - Đồng bộ STD-05 v1.14, STD-06 v1.12, STD-07 v1.12 và STD-16 v1.15; bổ sung kiểm thử LANG01–LANG08. Giữ nguyên những quy định ngoài phạm vi.
 - Chỉ cập nhật tài liệu; không tự sửa mã, build hoặc xác nhận nghiệm thu ứng dụng CAD.
 
 ## Cập nhật tài liệu trực tuyến — 19/11/2026
 
 - STD-03 v1.15 và STD-04 v1.15: đổi ba thư mục tra cứu Reference/SDK mặc định trên máy build sang `D:\000\Reference\Autocad 2022`, `D:\000\Reference\Autocad 2025`, `D:\000\Reference\GstarCAD 2027`. Giữ quy tắc tìm SDK đệ quy trong phạm vi host, kiểm đủ thư viện, đối chiếu SHA khi nhiều bản và không trộn thư viện giữa CAD.
-- Các đường dẫn này là nguồn tham chiếu **lúc build**, không phải DData/DUser/DProgram/Dicon/Dhelp của Support File Search Path lúc chạy. Chỉ thay tài liệu trực tuyến, không sửa source module hay gán Build PASS.
+- Các đường dẫn này là nguồn tham chiếu **lúc build**, không phải ba thư mục logic theo STD-05 của Support File Search Path lúc chạy. Chỉ thay tài liệu trực tuyến, không sửa source module hay gán Build PASS.
 
 ## Cập nhật tài liệu trực tuyến — 17/11/2026
 

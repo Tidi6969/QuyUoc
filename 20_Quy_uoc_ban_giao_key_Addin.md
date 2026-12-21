@@ -1,12 +1,14 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.25  
-**Ngày cập nhật:** 29/11/2026  
+**Phiên bản:** 1.26  
+**Ngày cập nhật:** 21/12/2026  
+
+**Cập nhật vị trí runtime 21/12/2026:** STD-05 V1.20 là nguồn chuẩn. License đặt tại `DData\Dcad.lic`; Gate/manifest tại DProgram. Metadata `Runtime.LicenseFolder=DData`, tham số path của Client tương ứng DData. Không dùng thư mục cũ làm fallback. Đây là hợp đồng đích, chưa xác nhận Gate/Client/Integration hoặc giấy phép đã được chuyển đổi/kiểm thử; các mốc nghiên cứu trước đây không phải nghiệm thu mới. Giữ nguyên điều kiện bảo mật, format, ABI và các cổng nghiệm thu trừ khi có thay đổi được duyệt riêng.
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
 **Phạm vi đã khảo sát:** Add-in native C++ x64, AutoCAD 2022; không mặc định áp dụng cho .NET, AutoCAD 2025 hoặc GstarCAD 2027 khi chưa có hợp đồng và nghiệm thu tương ứng.  
-**Quy ước liên quan:** STD-01, 03, 15, 16, 17, 18; STD-18 V1.2 áp dụng bắt buộc khi lập trình, rà soát và kiểm thử.
+**Quy ước liên quan:** STD-01, 03, 05, 15, 16, 17, 18; STD-18 V1.2 áp dụng bắt buộc khi lập trình, rà soát và kiểm thử.
 
 ## 1. Mục tiêu và nguyên tắc
 
@@ -199,13 +201,13 @@ QA nguồn V61: GCC/Clang ASan/UBSan 38/38 parser + 50.000 biến đổi mỗi c
 
 **Kiến trúc khóa đề xuất:** giữ nguyên tất cả khóa ký License/SEC06/Authenticode và Machine 2/3; không tái sử dụng chúng làm khóa giải mã. Quản trị sinh DEK ngẫu nhiên riêng cho (ToolId, FeatureId, ResourceId, resource revision/key generation) ở thời điểm bảo vệ tài nguyên; cùng một resource revision dùng cùng ciphertext/DEK cho các recipient được cấp (đây không phải DEK riêng từng khách), khóa khác nhau giữa resource/Feature và revision mới; không tạo master key giải mã toàn bộ ở Gate/Add-in. Chỉ quản trị/issuer được quản lý DEK production. Đề xuất AES-256-GCM, nonce 96 bit duy nhất theo key, tag 128 bit, CSPRNG BCryptGenRandom; giữ nội dung định danh và version trong metadata xác thực, ràng buộc hash tài nguyên mã hóa vào dữ liệu phát hành/cấp quyền có chữ ký tin cậy, không dựa riêng vào AEAD vì recipient hợp lệ biết DEK. Resource revision độc lập version ARX để không buộc cấp lại quyền FBE khi build lại mà resource không đổi. Khóa nhận: một cặp RSA 3072 bit riêng cho mỗi cài đặt được đăng ký, sinh cục bộ qua BCrypt, RSA-OAEP SHA-256 chỉ dùng bọc DEK. Key ID là fingerprint SHA-256 của public key canonical, không phải bí mật và không thay DeviceID. Định dạng chuẩn xác, AAD, giới hạn độ dài/số resource, schema và test vector sẽ chốt tại 09.4, không tự sáng chế primitive mật mã.
 
-**Lưu trữ và phân quyền:** khách hàng sinh recipient key riêng; chỉ gửi public key/key ID, không gửi private key tới issuer. Private key này không phải issuer private key và không cấp được License. Đề xuất lưu blob recipient private key bảo vệ bởi DPAPI LOCAL_MACHINE trong DUser dùng chung đúng STD-03, quyền file tối thiểu phù hợp nhiều tài khoản Windows, không ghi plaintext/log, không ghi ProgramData hoặc tạo lưu khóa NCrypt/KSP riêng; tên file, ACL và đường dẫn chốt ở 09.4. DPAPI dùng trạng thái bảo mật của Windows, không thể bảo đảm portable chỉ bằng sao chép DUser, không gắn trực tiếp SMBIOS và không tuyên bố non-exportable. Quản trị lưu DEK theo danh mục resource trong vùng DData của issuer với kiểm soát truy cập và mã hóa lưu trữ; đề xuất DPAPI machine-scope kết hợp backup mã hóa offline do quản trị giữ khóa phục hồi độc lập. DPAPI đơn thuần không thay backup có thể phục hồi trên môi trường quản trị khác; cơ chế backup/khôi phục, quyền truy cập và kiểm thử phải được duyệt ở 09.4 trước production, không tự thêm master key runtime. Không đưa secret production vào GitHub, build log, QA, Integration hoặc máy developer. Developer dùng key/resource QA độc lập; có thể build không cần issuer hoặc khóa production.
+**Lưu trữ và phân quyền:** khách hàng sinh recipient key riêng; chỉ gửi public key/key ID, không gửi private key tới issuer. Private key này không phải issuer private key và không cấp được License. Đề xuất lưu blob recipient private key bảo vệ bởi DPAPI LOCAL_MACHINE trong DUser dùng chung đúng STD-03, quyền file tối thiểu phù hợp nhiều tài khoản Windows, không ghi plaintext/log, không ghi ProgramData hoặc tạo lưu khóa NCrypt/KSP riêng; tên file, ACL và đường dẫn chốt ở 09.4. DPAPI dùng trạng thái bảo mật của Windows, không thể bảo đảm portable chỉ bằng sao chép DUser, không gắn trực tiếp SMBIOS và không tuyên bố non-exportable. Quản trị lưu DEK theo danh mục resource trong vùng DData của issuer với kiểm soát truy cập và mã hóa lưu trữ; đề xuất DPAPI machine-scope kết hợp backup mã hóa offline do quản trị giữ khóa phục hồi độc lập. DPAPI đơn thuần không thay backup có thể phục hồi trên môi trường quản trị khác; cơ chế backup/khôi phục, quyền truy cập và kiểm thử phải được duyệt ở 09.4 trước production, không tự thêm master key runtime. Không đưa secret production vào GitHub, build log, QA, Integration hoặc máy developer. Developer dùng key/resource QA độc lập; có thể build không cần issuer hoặc khóa production. **Ghi chú V1.26:** vị trí thư mục cũ trong đoạn nghiên cứu lịch sử này không còn hợp lệ cho runtime; nếu phương án được duyệt về sau, dùng DData theo STD-05 và kiểm ACL.
 
 **Lưu trình dự kiến (chỉ thiết kế):** (1) Quản trị chọn resource nghiệp vụ thật, tạo DEK, bảo vệ resource; ký PE sau mọi thay đổi PE, ký/ràng buộc resource rời nếu có. (2) DCAD_ID sinh/đọc recipient key của cài đặt, tạo request mang Machine 2/3 như cũ và recipient public key/key ID. Dreq 6 hiện không mang khóa và checksum không xác thực nguồn, nên cần request có phiên bản mới hoặc gói đăng ký bổ sung; đề xuất issuer xác minh public key fingerprint với khách đã xác thực qua kênh liên lạc tin cậy hiện có trước khi cấp. Proof-of-possession nếu cần chỉ chứng minh có private key, không chứng minh phần cứng/OS đáng tin cậy. Không tự chấp nhận thay public key hoặc coi checksum là xác thực. (3) Issuer kiểm tra quyền Feature/Edition/time và machine, bọc đúng DEK cho recipient public key bằng RSA-OAEP, ký cả grant có định danh recipient, Tool/Feature/Resource/revision, hash resource và liên kết chính xác License hiện có. Đề xuất production giữ một Dcad.lic nếu khả thi qua version envelope có chữ ký mới; không append tùy tiện V4/V5; prototype dùng grant QA độc lập, không sửa giao thức thực. (4) Khách nhận Dcad.lic và tài nguyên đã bảo vệ; Gate giữ mọi xác minh SEC06/SEC-AT/License/Machine/Feature/time, xác minh binding grant/recipient/resource, dùng private key được DPAPI bảo vệ để giải bọc DEK và AEAD giải mã, chỉ trả resource đã xác thực vào nghiệp vụ; không xuất key API cho Add-in, không tạo plaintext trên đĩa, quản lý bộ nhớ/zeroization best-effort, dừng an toàn trước mutation CAD nếu lỗi. Không cache quyền qua lần thực thi mới làm mất kiểm tra License hiện tại; policy session cụ thể tại 09.4. Không có fallback plaintext hay giải mã khi thiếu grant.
 
 **Vòng đời và tương thích:** Tạo một lần recipient key ở lần đăng ký; không tự tạo mới khi key thiếu/hỏng/mất, không tự sửa machine tuple; nếu cài lại Windows/mất DPAPI hoặc recipient key, người dùng phải xin cấp lại grant/License sau xác minh của issuer, kể cả SMBIOS vẫn đủ 2/3. Thay linh kiện còn đạt 2/3 và recipient key vẫn dùng được: không cần cấp lại vì FBE; nếu không còn đạt hoặc key không đọc được, dừng và xử lý theo thẩm quyền issuer. Đổi user Windows trên cùng máy: dự kiến hoạt động với DPAPI machine-scope + quyền đọc blob; phải test. Sao chép riêng Add-in/resource/license sang môi trường Windows khác không có private key/DPAPI tương ứng dự kiến không giải mã được; clone đầy đủ OS/keys hoặc attacker có quyền admin không được coi là đã ngăn. Cấp lại/gia hạn cùng resource revision và recipient dùng grant mới do issuer ký; khi đổi resource revision/DEK phải cấp lại grant cho recipient có quyền, không tự hạ version. Nếu DEK lộ, resource revision dùng DEK đó cho mọi khách có thể bị đọc; tách key giảm blast radius, không thể thu hồi plaintext/DEK đã lộ hay ép mọi máy offline nhận bản mới. Nếu recipient key lộ, các grant bọc cho key đó có nguy cơ, issuer ngừng cấp cho key cũ, đăng ký mới và reissue; việc từ chối offline ngay lập tức không được bảo đảm. Mất kho DEK quản trị: phục hồi từ backup kiểm chứng hoặc bảo vệ lại resource và cấp lại grant, không phục hồi bằng khóa ký. Anti-clock 07 vẫn tạm dừng.
 
-**Ảnh hưởng theo phương án này:** DCAD_ID/RequestFormat/RequestImport cần thêm enrollment nếu triển khai; LicenseccManager/issuer và DcadSeal/SDK phải xử lý key grant đã ký, DB lưu metadata recipient/key/resource/lifecycle nếu cần, Inspector cần kiểm tra/chẩn đoán không tiết lộ bí mật; ưu tiên giữ inner Licensecc payload, MachinePolicy2, Feature/Edition/time và RSA-PSS. Gate/Client cần API resource mới, Integration metadata/version và workflow phát hành cần xem xét; TidiDcad quản lý resource/DEK, Build phải bảo vệ trước ký PE, không thay SEC06/Authenti­code; module Add-in chỉ thay điểm dùng resource thiết yếu. Các thay đổi này chưa là diff được duyệt. Không tự giữ ABI/format khi thực tế không tương thích. Ưu tiên một License, không thêm DLL/EXE runtime ngoài hệ thống; có thể cần thêm blob private key DUser và resource được bảo vệ (nhúng/rời chốt 09.4). Add-in hiện hữu không tự hưởng FBE; License hiện hữu không có grant, Feature áp dụng FBE phải từ chối nếu thiếu grant. Quyết định tương thích cũ/mới, cấp lại Dreq/License, Integration/build/sign, chuyển version và rollback phải duyệt trước code. Giữ 01–06, 08 và các quy ước CAD, không sửa 07.
+**Ảnh hưởng theo phương án này:** DCAD_ID/RequestFormat/RequestImport cần thêm enrollment nếu triển khai; LicenseccManager/issuer và DcadSeal/SDK phải xử lý key grant đã ký, DB lưu metadata recipient/key/resource/lifecycle nếu cần, Inspector cần kiểm tra/chẩn đoán không tiết lộ bí mật; ưu tiên giữ inner Licensecc payload, MachinePolicy2, Feature/Edition/time và RSA-PSS. Gate/Client cần API resource mới, Integration metadata/version và workflow phát hành cần xem xét; TidiDcad quản lý resource/DEK, Build phải bảo vệ trước ký PE, không thay SEC06/Authenti­code; module Add-in chỉ thay điểm dùng resource thiết yếu. Các thay đổi này chưa là diff được duyệt. Không tự giữ ABI/format khi thực tế không tương thích. Ưu tiên một License, không thêm DLL/EXE runtime ngoài hệ thống; có thể cần thêm blob private key DUser và resource được bảo vệ (nhúng/rời chốt 09.4). Add-in hiện hữu không tự hưởng FBE; License hiện hữu không có grant, Feature áp dụng FBE phải từ chối nếu thiếu grant. Quyết định tương thích cũ/mới, cấp lại Dreq/License, Integration/build/sign, chuyển version và rollback phải duyệt trước code. Giữ 01–06, 08 và các quy ước CAD, không sửa 07. **Ghi chú V1.26:** vị trí thư mục cũ trong đoạn nghiên cứu lịch sử này không còn hợp lệ cho runtime; nếu phương án được duyệt về sau, dùng DData theo STD-05 và kiểm ACL.
 
 **Giới hạn / điều kiện tiếp tục:** phần mềm offline không có trust boundary độc lập; DPAPI machine-scope không bảo vệ chống người kiểm soát máy hoặc cùng user có blob; recipient private key, DEK và resource plaintext có thể bị lấy trong runtime, license expiration không thu hồi secret đã lấy. Resource chung bị lộ từ một máy hợp lệ có thể bị chia sẻ. Không cam kết tăng đáng kể đối với attacker có license hợp lệ, không đánh đồng AES/RSA mạnh với khả năng chống bypass. FBE có giá trị đối với sao chép artifact thiếu key và bypass boolean đơn thuần khi thiếu resource thật; nếu không có resource thiết yếu, không thể bảo vệ/lưu giữ khóa theo ràng buộc của chủ dự án hoặc lợi ích không đủ so với chi phí enrollment/reissue thì dừng FBE, giữ Gate. Prototype 09.5–09.6 phải so sánh baseline, kiểm tra đúng/sai key/recipient, grant bị sửa/thay thế, thiếu key/grant, sai Feature/resource/revision, ciphertext/tag/binding sai, renewal/rotation, mất key, clone/khác môi trường, user Windows khác, backup/restore, không fallback và tác động hiệu năng; lỗi dữ liệu không tạo hình sai. Các ca và giới hạn thực nghiệm chốt 09.4.
 
@@ -220,13 +222,13 @@ QA nguồn V61: GCC/Clang ASan/UBSan 38/38 parser + 50.000 biến đổi mỗi c
 **So sánh phương án portable:**
 - P0 giữ Gate hiện tại: không thêm lợi ích FBE nhưng không phát sinh rủi ro/quản lý khóa; baseline đối chứng, chọn nếu FBE không đáng làm.
 - P1 grant portable có chữ ký chứa DEK riêng theo Tool/Feature/Resource/revision: giữ Dreq 6/SMBIOS 2/3, không recipient key, không trạng thái OS hoặc mật khẩu khách; đơn giản nhất, phân phối key chỉ khi issuer cấp quyền. DEK là dữ liệu đọc được từ License/grant (encoding không phải mã hóa), người có bản sao grant/DEK hợp lệ có thể giải mã resource ngoài Gate dù khác máy hoặc hết hạn, và chia sẻ key/plaintext. Không tuyên bố chống copy toàn bộ license bằng mật mã, không bảo vệ trước khách hợp lệ trích xuất. Chữ ký và Machine 2/3 vẫn kiểm tra bình thường trong Add-in/Gate nguyên bản. Không ưu tiên production nếu mục tiêu cần chống cả người có License/DEK; đề xuất ứng viên nghiên cứu/prototype có điều kiện vì ít tác động nhất và cho phép đo lợi ích chính xác.
-- P2 recipient key portable riêng lưu file DUser: có thể giữ nguyên khi cài lại Windows nếu backup đầy đủ, nhưng key tự giải mã/không được bảo vệ bởi bí mật bên ngoài sẽ sao chép được cùng bộ file; public-key wrapping chỉ bảo vệ khi đối phương có grant nhưng không có private key, không chống sao chép đầy đủ; thêm enrollment/Dreq, key blob, issuer, backup/reissue. Không ưu tiên vì tăng độ phức tạp nhưng không có trust boundary mới.
+- P2 recipient key portable riêng lưu file DUser: có thể giữ nguyên khi cài lại Windows nếu backup đầy đủ, nhưng key tự giải mã/không được bảo vệ bởi bí mật bên ngoài sẽ sao chép được cùng bộ file; public-key wrapping chỉ bảo vệ khi đối phương có grant nhưng không có private key, không chống sao chép đầy đủ; thêm enrollment/Dreq, key blob, issuer, backup/reissue. Không ưu tiên vì tăng độ phức tạp nhưng không có trust boundary mới. **Ghi chú V1.26:** vị trí thư mục cũ trong đoạn nghiên cứu lịch sử này không còn hợp lệ cho runtime; nếu phương án được duyệt về sau, dùng DData theo STD-05 và kiểm ACL.
 - P3 portable secret được bảo vệ bằng passphrase thực sự tách khỏi bộ file, chẳng hạn encrypted recipient key hoặc encrypted grant: tăng bảo mật lưu trữ đối với người chỉ có bản sao file nếu passphrase đủ mạnh; có thể khôi phục trên Windows mới với passphrase, nhưng thay luồng sử dụng, quản lý quên mật khẩu/backup và vẫn có rủi ro runtime/chia sẻ bí mật. Không lưu passphrase trong bộ DCAD; không dùng tự nhập/khôi phục tự động để tuyên bố bí mật độc lập. Chỉ xem xét nếu chủ dự án chấp thuận UX và quy trình phục hồi riêng. Không chọn mặc định, chưa duyệt KDF/format.
 - P4 mã hóa khóa bằng DeviceID/SMBIOS 2/3 hoặc chia khóa nhiều mảnh từ các thông số công khai: loại, không có bí mật độc lập, tạo nguy cơ phá chính sách thay linh kiện. Mã hóa khóa bằng secret nhúng Gate/ARX hoặc ngụy trang khóa: không chọn. Không tái sử dụng private key ký License, SEC06, Authenticode cho giải mã. USB/TPM/server vẫn ngoài phạm vi.
 
 **Ứng viên đề xuất sửa đổi 09.3 — Portable Feature Grant (P1), chỉ phạm vi nghiên cứu/QA, chưa duyệt:** quản trị sinh DEK ngẫu nhiên theo Tool/Feature/Resource/revision, AES-256-GCM ứng viên, nonce duy nhất theo key, ràng buộc metadata và hash ciphertext trong grant/danh tính phát hành có chữ ký. Resource thật thiết yếu, không có bản plaintext đi kèm. Issuer cấp DEK trong grant có chữ ký gắn đúng quyền Feature/Resource/revision, License hiện hành và định danh machine đã ký; không coi DEK trong grant là bí mật trước người nhận grant. Ưu tiên một Dcad.lic có envelope/version mới nếu cần; không append vào canonical V4/V5 hoặc tự đổi giao thức. Prototype dùng dữ liệu và khóa QA độc lập. Gate phải giữ toàn bộ xác thực trước khi đọc grant/giải mã tài nguyên; dữ liệu được kiểm tra trước khi thay đổi CAD; không fallback plaintext, không cache quyền qua lần gọi mới, không xuất API trả DEK, không ghi plaintext/log; đây là vệ sinh triển khai không phải ranh giới chống reverse engineering. Quản trị giữ DEK production trong DData có mã hóa lưu trữ và backup độc lập, ưu tiên passphrase phục hồi do quản trị nắm (không áp lên khách); chốt tại 09.4 nếu được duyệt. Không private key issuer hoặc secret chung giải mã toàn hệ thống ở máy khách/developer. Cùng resource/revision dùng cùng DEK, lộ một DEK ảnh hưởng mọi khách có resource đó; tạo revision/DEK mới và cấp grant mới khi cần, không thu hồi được dữ liệu/key đã phát tán offline. Không buộc cấp lại khi chỉ build lại ARX mà resource/revision và quyền giữ nguyên, cần xác minh tương thích ở 09.4.
 
-**Tác động thay đổi so với đề xuất trước:** ưu tiên KHÔNG sửa DCAD_ID/RequestFormat/Dreq 6/RequestImport, không đăng ký recipient key, không thêm file private key DUser, không yêu cầu DPAPI/OS state hoặc reissue do cài Windows; giữ machine tuple, Tool/Feature/Edition/time, khóa ký và Licensecc inner payload. Có thể cần thay envelope có version, LicenseccManager/issuer/DcadSeal/SDK/Inspector, resource metadata/DB, Gate/Client/Integration, bước bảo vệ resource trước ký PE và điểm truy cập resource của Add-in. Chưa xác định diff, format hoặc chính sách tương thích chính thức; chỉ chốt sau khi duyệt 09.3. Nếu Feature không có tài nguyên thực sự thiết yếu, không áp dụng giả tạo. Không coi P1 là phương án bảo mật production đã chốt.
+**Tác động thay đổi so với đề xuất trước:** ưu tiên KHÔNG sửa DCAD_ID/RequestFormat/Dreq 6/RequestImport, không đăng ký recipient key, không thêm file private key DUser, không yêu cầu DPAPI/OS state hoặc reissue do cài Windows; giữ machine tuple, Tool/Feature/Edition/time, khóa ký và Licensecc inner payload. Có thể cần thay envelope có version, LicenseccManager/issuer/DcadSeal/SDK/Inspector, resource metadata/DB, Gate/Client/Integration, bước bảo vệ resource trước ký PE và điểm truy cập resource của Add-in. Chưa xác định diff, format hoặc chính sách tương thích chính thức; chỉ chốt sau khi duyệt 09.3. Nếu Feature không có tài nguyên thực sự thiết yếu, không áp dụng giả tạo. Không coi P1 là phương án bảo mật production đã chốt. **Ghi chú V1.26:** vị trí thư mục cũ trong đoạn nghiên cứu lịch sử này không còn hợp lệ cho runtime; nếu phương án được duyệt về sau, dùng DData theo STD-05 và kiểm ACL.
 
 **Cổng kiểm chứng bổ sung:** prototype phải chứng minh không có DEK thì không khôi phục được resource từ artifact được phát hành và bypass boolean đơn thuần không đủ; đối chứng người có bản sao grant/DEK đọc được phải ghi đúng giới hạn, không thiết kế test chỉ dựa trên Gate từ chối. Test nguyên bản trên máy sai SMBIOS phải DENY; test với License hợp lệ đúng máy sau cài Windows sạch, đổi user, đổi ổ/khôi phục full DCAD, SMBIOS vẫn đạt 2/3, không cần reissue vì FBE. Kiểm tra thiếu/corrupt grant, sai binding/resource/version, lỗi I/O, không tạo CAD sai, renewal/rotation, backup, hiệu năng và hồi quy 01–06/08. Đo lợi ích theo đối thủ đã duyệt, không đặt điểm bảo mật giả. Nếu P1 chỉ tăng khó khăn với người chưa có License, trong khi mục tiêu thực tế là ngăn người có License chia sẻ/crack và chi phí tích hợp không xứng đáng, dừng FBE hoặc xem xét P3 khi có chấp thuận riêng. Không tự mở rộng sang obfuscation, FBE Function hoặc hệ thống khóa khác.
 
@@ -555,7 +557,7 @@ Database hiện tại: `D:\000\TidiDcad\DData\ToolCatalog\ToolCatalog.db`.
 | Runtime.ReleaseFile | hợp đồng | DcadLicenseGate.release |
 | Runtime.LicenseFile | hợp đồng | Dcad.lic |
 | Runtime.GateFolder | cấu trúc DCAD | DProgram |
-| Runtime.LicenseFolder | cấu trúc DCAD | DUser |
+| Runtime.LicenseFolder | cấu trúc DCAD | DData |
 
 Chỉ xuất Tool và Feature đang hoạt động (`deleted_utc IS NULL` ở cả hai bảng), có quan hệ đúng qua `features.tool_id = tools.id`; không có ID trùng, không tự cấp mã, không tái sử dụng mã đã retire. Feature phải có ít nhất một mục hợp lệ. Không sử dụng ID nội bộ số nguyên thay thế chuỗi mã quyền. Target và OutputFile không có sẵn trong schema database hiện tại; phải xác nhận từ project/thiết lập đã duyệt, không tự suy đoán từ tên Tool. Tên file thành phẩm có thể khác cách viết hoa thường của tên đăng ký.
 
@@ -597,7 +599,7 @@ Chỉ xuất Tool và Feature đang hoạt động (`deleted_utc IS NULL` ở c�
     "ReleaseFile": "DcadLicenseGate.release",
     "LicenseFile": "Dcad.lic",
     "GateFolder": "DProgram",
-    "LicenseFolder": "DUser"
+    "LicenseFolder": "DData"
   }
 }
 ```
@@ -665,18 +667,18 @@ Chỉ 0 cho phép; mã không biết, thiếu export, exception hay lỗi I/O đ
 
 ## 6. DcadGateClient.h — API dùng chung
 
-Chuẩn hóa từ `src/LicenseGate.h`, `src/GateReleaseVerifier.h` của DJoin V38. API mục tiêu đã thống nhất (chưa triển khai trong V49):
+Chuẩn hóa từ `src/LicenseGate.h`, `src/GateReleaseVerifier.h` của DJoin V38. API mục tiêu theo vị trí DData (baseline V49 chưa có thay đổi này):
 
 ```cpp
 namespace dcad {
     bool CheckLicense(HMODULE cadModule,
-                      const std::wstring& duser,
+                      const std::wstring& ddata,
                       const char* featureId,
                       std::wstring& diagnostic) noexcept;
 }
 ```
 
-Header phải tự đủ khai báo kiểu cần thiết. `cadModule` là handle của chính Add-in, không phải executable CAD. `duser` là thư mục DUser đã xác định bằng cơ chế path của host; tuyệt đối và hợp lệ. `featureId` là hằng từ ánh xạ đã duyệt. `diagnostic` cho người dùng/log, không cấp quyền. `true` chỉ khi đầy đủ các điều kiện xác minh và Gate trả 0. `false` trong mọi lỗi. Không đưa API bỏ qua xác minh hoặc tham số cho phép tắt kiểm tra.
+Header phải tự đủ khai báo kiểu cần thiết. `cadModule` là handle của chính Add-in, không phải executable CAD. `ddata` là thư mục DData đã xác định bằng cơ chế path của host; tuyệt đối và hợp lệ. `featureId` là hằng từ ánh xạ đã duyệt. `diagnostic` cho người dùng/log, không cấp quyền. `true` chỉ khi đầy đủ các điều kiện xác minh và Gate trả 0. `false` trong mọi lỗi. Không đưa API bỏ qua xác minh hoặc tham số cho phép tắt kiểm tra.
 
 ## 7. DcadGateClient.cpp — yêu cầu bảo mật
 
@@ -686,7 +688,7 @@ Tham chiếu `src/LicenseGate.cpp`, `src/GateReleaseVerifier.cpp` của DJoin V3
 
 ### 7.2. Luồng bắt buộc
 
-1. Kiểm tra tham số, ID XXX-YY (001-01 đến 999-99), path, handle. Xác định Gate từ thư mục chứa Add-in được triển khai trong DProgram; không tìm DLL theo PATH hoặc thư mục làm việc.
+1. Kiểm tra tham số, ID XXX-YY (001-01 đến 999-99), path, handle. Xác nhận Add-in nằm trong DProgram DIRECT theo STD-05; xác định Gate từ đúng DProgram đã xác nhận; không tìm DLL theo PATH hoặc thư mục làm việc.
 2. Từ chối DLL/manifest thiếu, directory hoặc reparse point theo kiểm tra mẫu. Mở và giữ handle DLL chỉ đọc, `FILE_SHARE_READ` (không chia sẻ ghi/xóa) trong thời gian xác minh và nạp; duy trì vòng đời handle theo nguồn mẫu.
 3. SHA-256 trên nội dung DLL từ handle đã khóa; kiểm tra giới hạn/đọc đầy đủ.
 4. Đọc manifest và xác minh chính xác danh tính, Host, ABI, Policy, KeyId, hash và chữ ký RSA-PSS từ public key đã nhúng. Không nạp DLL nếu bất kỳ kiểm tra nào lỗi.
@@ -738,18 +740,18 @@ Giữ cấu trúc project hiện hành; ví dụ `src\Security\` chứa bốn fi
 
 ### INT-03. Feature và điểm chặn nghiệp vụ
 
-Lập bảng Feature ID → command/action được bảo vệ. Hằng chuỗi nhúng lúc build (ví dụ `inline constexpr char kFeatureId[] = "001-01";` sau phê duyệt). DJoin V38: `src/DJoin.cpp`, `command()` dòng 469–477, kiểm tra ngay trước `database()`, load settings và selection. API mới gọi `dcad::CheckLicense` với module handle, DUser, Feature, diagnostic; nếu false thì thông báo và return. Đặt kiểm tra trước selection, mở chức năng được bảo vệ, Transaction hoặc thay đổi dữ liệu/hình học; không chỉ kiểm tra ở APPLOAD. Rà các entry point khác có thể gọi trực tiếp nghiệp vụ; không để đường thực thi bỏ qua quyền. Xử lý lỗi tìm DUser cũng phải dừng an toàn.
+Lập bảng Feature ID → command/action được bảo vệ. Hằng chuỗi nhúng lúc build (ví dụ `inline constexpr char kFeatureId[] = "001-01";` sau phê duyệt). Ví dụ lịch sử DJoin V38: `src/DJoin.cpp`, `command()` dòng 469–477, kiểm tra ngay trước `database()`, load settings và selection. Hợp đồng đích mới gọi `dcad::CheckLicense` với module handle, DData, Feature, diagnostic; nếu false thì thông báo và return. Đặt kiểm tra trước selection, mở chức năng được bảo vệ, Transaction hoặc thay đổi dữ liệu/hình học; không chỉ kiểm tra ở APPLOAD. Rà các entry point khác có thể gọi trực tiếp nghiệp vụ; không để đường thực thi bỏ qua quyền. Xử lý lỗi tìm DData cũng phải dừng an toàn.
 
 ### INT-04. Runtime và cấu trúc triển khai
 
 ```text
-<DCAD-root>\DProgram\<Tool>.arx
-<DCAD-root>\DProgram\DcadLicenseGate.dll
-<DCAD-root>\DProgram\DcadLicenseGate.release
-<DCAD-root>\DUser\Dcad.lic
+<DProgram DIRECT>\<Tool>.arx
+<DProgram DIRECT>\DcadLicenseGate.dll
+<DProgram DIRECT>\DcadLicenseGate.release
+<DData DIRECT>\Dcad.lic
 ```
 
-DJoin V38 lấy đường dẫn module qua `GetModuleFileNameW`; Gate cùng thư mục module. `SettingsNative.cpp::userFolderFromSupportPath()` đọc Support File Search Path (ACADPREFIX), chọn thư mục có thành phần cuối DUser, bỏ dấu ngoặc kép và dấu phân cách cuối, kiểm tra tồn tại, canonical path để phát hiện nhiều DUser khác nhau; thiếu/xung đột/không tuyệt đối → DENY. Với project khác, giữ resolver đúng chuẩn hiện hành nếu tương đương; không tự tạo hoặc tìm License ở nơi khác. Gate + manifest dùng chung phải được triển khai đồng bộ, từ TidiDcad; không đưa vào mỗi ZIP tích hợp. License hợp lệ do hệ thống cấp cho máy và Feature tương ứng.
+Baseline DJoin V38 là ví dụ lịch sử, không chứng minh tương thích chuẩn thư mục mới. Hợp đồng đích: lấy handle/path Add-in và xác nhận đúng DProgram DIRECT; phân giải DData DIRECT từ Support Path (ACADPREFIX hoặc adapter host) theo STD-05, yêu cầu tuyệt đối, tồn tại, đúng một đích vật lý, không fallback. Thiếu/xung đột/không hợp lệ → DENY. Gate + manifest và Client/Integration cùng TidiDcad phải được cập nhật, phát hành và QA đồng bộ trước khi dùng cấu trúc mới; không đổi khóa, Feature, chữ ký hoặc hạ kiểm tra để chữa lỗi path. License hợp lệ vẫn do hệ thống cấp cho máy và Feature tương ứng.
 
 ### INT-05. Cấu hình project (.vcxproj)
 
@@ -814,7 +816,7 @@ Không đóng gói SDK dùng chung vào ZIP nguồn. Output V38: `bin\DJoin.arx`
 
 ### INT-09. Cập nhật README, BuildInfo và dữ liệu QA
 
-README của Add-in phải có: tên/phiên bản/baseline; ToolId và Feature → command/action; CAD target; Security Contract (Gate version, ABI, Policy, License format); KeyId được nhúng, căn cứ tiếp nhận và kết quả kiểm tra nội bộ; các file tích hợp; điểm chặn; SDK/toolset/Windows SDK; cách chạy Build_All; output/log; cài đặt DProgram/DUser; hành vi ALLOW/DENY; cách xử lý thiếu file hoặc khóa không khớp; Known Issues và trạng thái Build/APPLOAD/Runtime riêng. Cập nhật BuildInfo, DataManifest, QA và lịch sử phiên bản theo STD-16/17 khi phù hợp. Không thêm README thứ hai vào ZIP Integration.
+README của Add-in phải có: tên/phiên bản/baseline; ToolId và Feature → command/action; CAD target; Security Contract (Gate version, ABI, Policy, License format); KeyId được nhúng, căn cứ tiếp nhận và kết quả kiểm tra nội bộ; các file tích hợp; điểm chặn; SDK/toolset/Windows SDK; cách chạy Build_All; output/log; cài đặt DProgram/DData; hành vi ALLOW/DENY; cách xử lý thiếu file hoặc khóa không khớp; Known Issues và trạng thái Build/APPLOAD/Runtime riêng. Cập nhật BuildInfo, DataManifest, QA và lịch sử phiên bản theo STD-16/17 khi phù hợp. Không thêm README thứ hai vào ZIP Integration.
 
 ### INT-10. Ma trận kiểm thử bắt buộc
 
@@ -868,7 +870,7 @@ Không tạo thêm schema database hoặc phần mềm quản lý khóa; tái s�
 | QA18 | Gate thiếu, reparse point, lỗi đọc/khóa file | DENY |
 | QA19 | Gate sai ABI/Policy hoặc thiếu export | DENY |
 | QA20 | Module nạp không khớp file xác minh | DENY |
-| QA21 | DUser thiếu/sai/xung đột; gọi lại sau thay đổi License | DENY đúng điều kiện, kiểm tra lại từng lần |
+| QA21 | DData thiếu/sai/xung đột; gọi lại sau thay đổi License | DENY đúng điều kiện, kiểm tra lại từng lần |
 | QA22 | DENY bất kỳ entry point nào | không thực hiện nghiệp vụ được bảo vệ |
 | QA23 | Nhiều Feature cấp quyền độc lập | chỉ Feature có quyền thực hiện |
 | QA24 | Nghiệp vụ gốc khi ALLOW, dữ liệu và settings | không hồi quy |

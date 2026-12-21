@@ -1,8 +1,8 @@
 # DCAD-STD-18 — Quy tắc AI lập trình theo 4 nguyên tắc Karpathy
 
 **Mã quy ước:** 18  
-**Phiên bản:** 1.5  
-**Ngày cập nhật:** 03/12/2026  
+**Phiên bản:** 1.6  
+**Ngày cập nhật:** 21/12/2026  
 **Mức áp dụng:** BẮT BUỘC với mọi yêu cầu AI phân tích, viết, sửa, gỡ lỗi hoặc rà soát mã nguồn của DCAD.  
 **Nguồn tham khảo:** https://github.com/multica-ai/andrej-karpathy-skills (MIT), dự án diễn giải các nhận xét của Andrej Karpathy về lỗi thường gặp của AI khi viết code. Nội dung dưới đây được điều chỉnh cho hệ thống DCAD, không sao chép toàn bộ tài liệu gốc.
 
@@ -65,7 +65,7 @@ Thực hiện [STD-19](19_Phan_tich_ma_nguon_va_so_do_lien_ket_Graphifyy.md) khi
 - Chỉ xóa import, biến hoặc hàm trở thành không dùng **do chính thay đổi này gây ra**; code cũ đã tồn tại chưa liên quan thì ghi nhận, không tự xóa.
 - Rà `diff` trước bàn giao: **từng thay đổi phải truy vết đến yêu cầu, phụ thuộc trực tiếp hoặc kiểm chứng bắt buộc**.
 
-**Với CAD:** ưu tiên bảo toàn Geometry, XData/XRecord, Settings/DUser, DCL/UI, đa ngôn ngữ, Support Path, quy trình build và tương thích AutoCAD 2022 / AutoCAD 2025 / GstarCAD 2027 theo phạm vi module được duyệt.
+**Với CAD:** ưu tiên bảo toàn Geometry, XData/XRecord, Settings/DData (theo STD-05), DCL/UI, đa ngôn ngữ, Support Path, quy trình build và tương thích AutoCAD 2022 / AutoCAD 2025 / GstarCAD 2027 theo phạm vi module được duyệt.
 
 Nếu phát hiện lỗi ngoài phạm vi, báo hiện tượng và rủi ro; không âm thầm sửa lan sang tính năng khác.
 

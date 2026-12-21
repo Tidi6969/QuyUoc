@@ -1,7 +1,7 @@
 # DCAD-STD-16 — Quy trình QA mã nguồn, Build, kiểm thử và nghiệm thu
 
-**Phiên bản:** 1.25  
-**Cập nhật:** 20/12/2026  
+**Phiên bản:** 1.26  
+**Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc
 
 ## 1. Bộ tiêu chí kỹ thuật QA mã nguồn [CORE]
@@ -71,10 +71,10 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
   - [ ] Có **bằng chứng màu hiển thị trực tiếp** cho `[BUILD]` xanh dương, `[PASS]` xanh lá, `[FAIL]` đỏ, `[WARNING]` vàng, tiêu đề cyan; kiểm tra ANSI/PowerShell khi có hỗ trợ, nhánh `NO_COLOR`/`COLOR_UNAVAILABLE` có lý do. Chỉ có dòng mô tả màu hoặc ANSI string trong source **không đạt kiểm chứng**.
   - [ ] Root `log/` có Build_All và log từng target, văn bản thuần; không nhầm Build PASS với NETLOAD PASS.
   - [ ] NETLOAD/smoke test thực tế đúng host, ghi PASS/FAIL/NotVerified; kiểm tra Undo/ESC khi có draw/Form.
-  - [ ] `DataManifest` liệt kê đúng **các tài nguyên từng module/chức năng thực sự sử dụng** và mức `Required`. Khi chạy module, chỉ kiểm tra các thư mục/tệp bắt buộc trong phạm vi đó. **Không FATAL** vì thiếu `DData`, `DProgram`, `DHelp`, `Dicon`, `DUser` hoặc root `DCAD` nếu module/chức năng không sử dụng. Phân giải DIRECT, ưu tiên, dự phòng và xung đột theo STD-05.
-  - [ ] **Setup/QA cấp hệ thống và module** kiểm tài nguyên theo phạm vi chức năng triển khai; không ép đủ năm thư mục, cùng root, liền kề hoặc thứ tự/vị trí. Tên thư mục cuối của entry DIRECT phải khớp logic; `DUser\abc` không thay DUser, root không thay thư mục con. RelativePath ứng dụng phải khai báo rõ, không suy từ entry cha.
-  - [ ] Chạy **DIR01–DIR50** theo phạm vi SYS/MOD của STD-05 hiện hành: không lỗi vì thư mục không dùng; reject PARENT và entry con sai tên cuối; chấp nhận tên cha tự do/khác hoa-thường; kiểm relative path ứng dụng cố định. DIR33 phải xác nhận Setup/QA và module không ép đủ năm khi chỉ cần DUser.
-  - [ ] Module dùng DUser phải dùng resolver thống nhất theo STD-05. Lỗi ghi log hiển thị trong CAD; không đổi đích hoặc FATAL giả. Tài nguyên ngôn ngữ theo STD-05/07; fallback Lang_0 chỉ áp dụng key bản dịch thiếu. Log BUILD tuân theo STD-04.
+  - [ ] `DataManifest` liệt kê đúng **các tài nguyên từng module/chức năng thực sự sử dụng** và mức `Required`. Khi chạy module, chỉ kiểm tra các thư mục/tệp bắt buộc trong phạm vi đó. **Không FATAL** vì thiếu `DData`, `DProgram`, `DHelp` hoặc root `DCAD` nếu module/chức năng không sử dụng. Phân giải DIRECT, ưu tiên, dự phòng và xung đột theo STD-05.
+  - [ ] **Setup/QA cấp hệ thống và module** kiểm tài nguyên theo phạm vi chức năng triển khai; không ép đủ ba thư mục, cùng root, liền kề hoặc thứ tự/vị trí. Tên thư mục cuối của entry DIRECT phải khớp logic; `DData\abc` không thay DData, root không thay thư mục con. RelativePath ứng dụng phải khai báo rõ, không suy từ entry cha.
+  - [ ] Chạy **DIR01–DIR54** theo phạm vi SYS/MOD của STD-05 hiện hành: không lỗi vì thư mục không dùng; reject PARENT và entry con sai tên cuối; chấp nhận tên cha tự do/khác hoa-thường; kiểm relative path ứng dụng cố định. DIR33 phải xác nhận Setup/QA và module không ép đủ ba khi chỉ cần DData; DIR51–DIR54 kiểm loại bỏ thư mục cũ, phân quyền, giấy phép và migration.
+  - [ ] Module dùng DData phải dùng resolver thống nhất theo STD-05. Lỗi ghi log hiển thị trong CAD; không đổi đích hoặc FATAL giả. Tài nguyên ngôn ngữ theo STD-05/07; fallback Lang_0 chỉ áp dụng key bản dịch thiếu. Log BUILD tuân theo STD-04.
   - [ ] 6 ngôn ngữ và font thể hiện không lỗi trên host mục tiêu nếu phần mềm có text/UI.
   - [ ] Khi dùng ngôn ngữ DCAD, kiểm nguồn và khóa theo STD-05, block ngôn ngữ và LANG01–LANG08 theo STD-07.
   - [ ] Geometry, layer, DIM, preview đúng và nhất quán; không để entity/command debug.
@@ -83,7 +83,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
   - [ ] Khi tương thích DPunch-V381: Circle `Tok0=1/Tok2=Dia`, Profile `Tok0=5/Tok2=STT`; Hole NAME 16 token; Tok13 PointAngle khớp `HOLE_TYPE.Tok3`; Tok14/15 relief, Note `$`, placeholder và alias chỉ reader.
   - [ ] Khi dùng MASTER DPunch-V381: `HOLE_TABLE`/`PROJECTION`, yêu cầu projection để hợp lệ; CP1 đúng 7 token; không coi snapshot là Hole entity; STT CP giữ đúng nguồn `5 CP1`.
   - [ ] Khi có XRecord: kiểm toán writer/reader/schema/version theo module, **không tuyên bố DPunch-V381 có `DCAD_DPUNCH` XRecord** khi schema DPunch-V381 không quy định nó.
-  - [ ] Settings DUser hoặc portable riêng theo manifest lưu atomic có backup, Last Used đúng variant, Factory chỉ restore nguồn đã chốt; DNesting JSON cạnh EXE không bị chuyển về DUser.
+  - [ ] Settings DCAD tại DData theo manifest lưu atomic có backup, Last Used đúng variant, Factory chỉ restore nguồn đã chốt; kiểm chuyển đổi settings portable theo STD-05/06.
   - [ ] Package ZIP tổng một file, các nhánh cùng version, không đóng nhầm reference sang runtime/end-user. Không đưa file `DCAD-BUILD-CMD-001.md` vào ZIP phần mềm.
 
 ## Ma trận điều kiện nghiệm thu theo từng quy chuẩn
@@ -96,8 +96,8 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 | STD-02 | Một command; tách module; không pha API host | Danh sách command từ source, đối chiếu dependency và reference |
 | STD-03 | Cây riêng host, basename không suffix, portable chia host, không có artifact CAD ngoài phạm vi | ZIP, tên binary, cây `Dprogram/<Host>/`, Reference/manifest |
 | STD-04 | Build đúng Reference từng host; artifact DLL/ARX/GRX mới không suffix, publish chia host; màu/pause/log | Log, `ERRORLEVEL`, so tên file, kiểm ghi đè và màu/`NO_COLOR` |
-| STD-05 | Phân loại, ưu tiên đọc, tìm dự phòng, đích ghi và giới hạn DIRECT theo STD-05 | DataManifest; DIR01–DIR50 theo phạm vi; thử thiếu/hỏng/trùng tệp và nguồn ngoài DCAD |
-| STD-06 | Khi tính năng dùng DUser: Save/Last Used/Factory đúng DUser, atomic + backup | File trước/sau Save/Cancel/Fail/Restore, test lỗi quyền và file hỏng |
+| STD-05 | Phân loại, ưu tiên đọc, tìm dự phòng, đích ghi và giới hạn DIRECT theo STD-05 | DataManifest; DIR01–DIR54 theo phạm vi; thử thiếu/hỏng/trùng tệp và nguồn ngoài DCAD |
+| STD-06 | Khi tính năng ghi settings: Save/Last Used/Factory đúng DData, atomic + backup | File trước/sau Save/Cancel/Fail/Restore, test lỗi quyền và file hỏng |
 | STD-07 | Nguồn dữ liệu ngôn ngữ theo STD-05; block ngôn ngữ và Unicode theo STD-07 | LANG01–LANG08; đối chiếu lang.dat, ảnh/text trong CAD |
 | STD-08 | Đúng command/selection/typed input; ESC không để state rác | NETLOAD và thao tác thực tế với đối tượng/ESC từng host |
 | STD-09 | Hình học, layer, DIM và sai số cùng logic | DWG đối chứng, số đo, layer và DIM sau lệnh |
@@ -117,7 +117,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 1. **`BUILD_RESULT`:** chỉ phản ánh build/package DLL (`PASS/FAIL/NotVerified`). Không sử dụng nó để kết luận màu sắc, ngôn ngữ hoặc nghiệp vụ đều PASS.
 2. **`STANDARD_RESULT`:** tổng hợp các yêu cầu bắt buộc áp dụng từ ma trận trên. Một mục `FAIL` hoặc `NotVerified` → **chưa đạt nghiệm thu đầy đủ**; các mục `N/A` phải có lý do. Yêu cầu khuyến nghị chưa đạt chỉ được giữ ngoại lệ khi có phê duyệt.
 3. **`RUNTIME_RESULT`:** kiểm thử NETLOAD và tương tác thực tế trên đúng phiên bản CAD; độc lập với compile và QA tĩnh.
-4. **`RELEASE_APPROVED`:** chỉ được ghi `YES` khi `SOURCE_QA_RESULT` đạt PASS (nếu áp dụng), các yêu cầu bắt buộc **của phạm vi bàn giao** đã PASS, build của các target bắt buộc PASS và runtime cần nghiệm thu đã PASS. Setup/QA cấu hình hệ thống cũng chỉ yêu cầu tài nguyên của các chức năng triển khai; không lấy điều kiện đủ năm thư mục hoặc entry root làm cổng chặn. Hợp đồng portable riêng phải được QA theo đúng module, không tự đổi vị trí settings. Nếu chỉ giao source chờ chạy trên CAD thực, phải ghi `NOT_VERIFIED`, không tự tuyên bố đã nghiệm thu.
+4. **`RELEASE_APPROVED`:** chỉ được ghi `YES` khi `SOURCE_QA_RESULT` đạt PASS (nếu áp dụng), các yêu cầu bắt buộc **của phạm vi bàn giao** đã PASS, build của các target bắt buộc PASS và runtime cần nghiệm thu đã PASS. Setup/QA cấu hình hệ thống cũng chỉ yêu cầu tài nguyên của các chức năng triển khai; không lấy điều kiện đủ ba thư mục hoặc entry root làm cổng chặn. Hợp đồng portable riêng phải được QA theo đúng module, không tự đổi vị trí settings. Nếu chỉ giao source chờ chạy trên CAD thực, phải ghi `NOT_VERIFIED`, không tự tuyên bố đã nghiệm thu.
 5. **Sai màu CMD:** nếu biên dịch/publish đã thành công thì `BUILD_RESULT` vẫn phản ánh đúng là PASS; riêng mục hiển thị màu `FAIL/NotVerified` làm **chưa đạt điều kiện phát hành**, không được bỏ qua chỉ vì DLL đã tạo thành công. Trường hợp cố ý `NO_COLOR` là ca kiểm tra tương thích và không phải lỗi màu.
 6. Kèm theo bản giao biên bản ngắn: `RequirementID | Applies | Result | Evidence | Host | Notes`; file này thuộc **Userdata/log package phần mềm khi phù hợp**, không chèn bản sao bộ tiêu chuẩn `.md` vào ZIP phần mềm. Không đặt file rác Test/Tests vào ZIP bàn giao.
 
@@ -169,7 +169,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 | SQL10 | Thay một trường rồi lưu, so DB trước/sau | Chỉ bản ghi liên quan thay đổi; không DELETE toàn bảng và reinsert |
 | SQL11 | Xóa/thêm, mã trùng, nhóm sai, khóa ngoại, số âm/NaN, Unicode/TAB | Validation theo cột; transaction rollback và backup nhất quán khi thất bại |
 | SQL12 | Lưu sau khi DB bị phiên khác sửa; DB khóa/bận, DB read-only | Không mất dữ liệu, báo xung đột/lỗi đúng; không tự fallback sang nguồn khác |
-| SQL13 | DData nguồn và DUser cấu hình | Form cấu hình không ghi vào nguồn; chỉ form quản lý danh mục được quyền ghi nguồn |
+| SQL13 | Catalog chỉ đọc và settings đọc/ghi cùng DData | Form cấu hình không ghi vào nguồn; chỉ form quản lý danh mục được quyền ghi nguồn |
 | SQL14 | Không có shared `DProgram\\sqlite3.dll`; chỉ có `winsqlite3.dll` hoặc DLL khác PATH | Không fallback DLL; ARX nạp độc lập, phần DB báo lỗi rõ và dừng an toàn |
 | SQL15 | DB schema cũ/khác version và cài lại source | Không tự ghi đè DB, không tự sửa schema khi thiếu chính sách migration |
 
