@@ -1,6 +1,6 @@
 # DCAD-UI-CONTRACT-001 — Hợp đồng bố cục giao diện dùng chung C# / C++
 
-**Phiên bản:** 1.2 — 21/12/2026.
+**Phiên bản:** 1.3 — 21/12/2026.
 **Áp dụng:** Chỉ cho module chủ động tích hợp DCAD UI Studio; không áp dụng hồi tố hàng loạt.
 **Liên quan:** STD-03, 05, 06, 07, 13, 16, 18.
 
@@ -33,7 +33,7 @@ Studio độc lập đọc mô tả UI, cho kéo/thả, co giãn và lưu bố c
 
 ## 4. Nơi lưu và lỗi
 - Studio gợi ý tên `<form.key>.ui.json`. Người sử dụng chọn nơi lưu; Studio chạy độc lập, không suy đoán DData.
-- Với DJoin, đọc một file từ DData DIRECT đã phân giải: `DJoin.IDD_SETTINGS.ui.json`. Không tự tạo DData hoặc fallback sang TEMP/AppData.
+- Với DJoin, đọc `DJoin.IDD_SETTINGS.ui.json` ưu tiên DData DIRECT, tìm dự phòng theo STD-05; khi lưu luôn ghi DData. Không tự tạo DData hoặc fallback sang TEMP/AppData.
 - Studio ghi UTF-8 vào file `.tmp` cùng thư mục, flush, tạo bản `.bak` khi ghi đè, thay thế an toàn. Chỉ báo lưu thành công sau khi hoàn tất.
 - Không có tệp bố cục: giữ giao diện gốc. Sai schema/key/ID, trùng ID, sai kích thước hoặc dữ liệu hỏng: từ chối toàn bộ cấu hình tùy chỉnh, cảnh báo và không đổi nghiệp vụ.
 

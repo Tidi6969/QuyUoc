@@ -1,8 +1,10 @@
-# BỘ TIÊU CHUẨN DCAD — V1.33
+# BỘ TIÊU CHUẨN DCAD — V1.34
+
+Cập nhật trực tuyến 21/12/2026 — [STD-05 V1.21](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): theo xác nhận của chủ dự án, DData, DProgram, DHelp bắt buộc cùng tầng/cùng thư mục cha (tên cha tùy ý); đọc dữ liệu ưu tiên DData, khi thiếu tìm DProgram/DHelp theo thứ tự đăng ký Support File Search Path; mọi dữ liệu được phép ghi đều lưu tại DData, giữ nguyên nguồn dự phòng. Dcad.lic chỉ đọc tại DData, không fallback. Đồng bộ duy nhất các nội dung liên quan; không đổi schema, thuật toán, cơ chế bảo mật, mã nguồn hay ZIP lịch sử. Các cập nhật trước đây là lịch sử, nếu khác áp dụng V1.21.
 
 Cập nhật trực tuyến 21/12/2026 — [STD-05 V1.20](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): hệ thống chỉ còn `DData`, `DProgram`, `DHelp`; loại bỏ DUser/DIcon khỏi runtime. DData chứa mọi dữ liệu DCAD bao gồm settings, share_data.db, Theme.db, icon rời, log, Dcad.lic; DProgram chứa mã thực thi, DHelp chứa tài liệu trợ giúp. Đồng bộ các quy ước liên quan và QA DIR51–DIR54; giữ nguyên bảo mật, schema và quy tắc DIRECT. Chỉ sửa tài liệu trực tuyến; ZIP lịch sử giữ nguyên; phần mềm, migration và Gate/Client chưa được triển khai/kiểm thử.
 
-Các mục cập nhật theo ngày bên dưới là lịch sử; nếu khác với STD-05 V1.20, áp dụng bản hiện hành.
+Các mục cập nhật theo ngày bên dưới là lịch sử; nếu khác với STD-05 V1.21, áp dụng bản hiện hành.
 
 Cập nhật trực tuyến 20/12/2026 — [STD-05 V1.19](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): bổ sung DCAD-DATA-READ-001 / mục 4.2, đọc từng trường theo chức năng, fallback mặc định trong bộ nhớ cho dữ liệu tùy chọn sai/thiếu, cảnh báo không chặn, không ghi đè nguồn. Chỉ dừng chức năng thiếu dữ liệu bắt buộc không có thay thế an toàn. STD-06 V1.14, STD-07 V1.14, STD-15 V1.12 và STD-16 V1.25 đồng bộ hợp đồng và QA DIR45–DIR50; giữ nguyên DIRECT, đích ghi và bảo mật. Áp dụng cho các module khi triển khai; ZIP lịch sử V1.17 không đổi, không tự sửa các add-in khác.
 
@@ -98,7 +100,7 @@ Bổ sung Plan phát triển TidiDcad trực tiếp trong mục 1 của [STD-20 
 3. Khi khác biệt giữa chuẩn hiện hành và dữ liệu cũ: writer sử dụng canonical schema đã công bố; reader chỉ đọc legacy qua nhánh tương thích.
 4. Các trạng thái Build, NETLOAD và runtime phải ghi đúng kết quả đã kiểm chứng; chưa chạy thì để `NotVerified`.
 5. Mỗi lần cập nhật phát hành **một ZIP tổng mới**, chỉ gồm các file quy chuẩn `.md` độc lập tại root; số phiên bản gói và phiên bản riêng từng tài liệu được ghi rõ, không buộc tài liệu không sửa phải tăng phiên bản.
-6. Các tên `DData`, `DProgram`, `DHelp` phải là **thành phần thư mục cuối cùng của đường dẫn đăng ký trực tiếp** trong Support File Search Path; không phải ba entry ở cuối danh sách. Không bắt buộc đủ cả ba, liền kề, cùng thư mục cha hay thứ tự/vị trí cụ thể. Setup/QA và module chỉ yêu cầu các tài nguyên của phạm vi đang kiểm tra theo `DataManifest`; không `FATAL` vì thư mục không dùng. Không tìm xuống từ root/cha hoặc chấp nhận entry kết thúc bằng thư mục con khác. Chỉ phân giải đầu lượt lệnh. Đường dẫn tương đối bên trong thư mục logic, ví dụ `DProgram\Dnest\Dnest.exe`, phải được quy định riêng trong DataManifest; chi tiết STD-05/06/16.
+6. Các tên `DData`, `DProgram`, `DHelp` phải là **thành phần thư mục cuối cùng của đường dẫn đăng ký trực tiếp** trong Support File Search Path; không phải ba entry ở cuối danh sách. Bắt buộc ba thư mục cùng tầng, cùng cha (tên cha tùy ý); không ép entry liền kề hay thứ tự/vị trí cụ thể. Setup/QA kiểm cấu trúc; module chỉ yêu cầu tài nguyên của phạm vi đang kiểm tra theo `DataManifest`; không `FATAL` vì thư mục không dùng. Không tìm xuống từ root/cha hoặc chấp nhận entry kết thúc bằng thư mục con khác. Chỉ phân giải đầu lượt lệnh. Đường dẫn tương đối bên trong thư mục logic, ví dụ `DProgram\Dnest\Dnest.exe`, phải được quy định riêng trong DataManifest; chi tiết STD-05/06/16.
 
 7. Khi sửa/tạo bản phần mềm mới qua ChatGPT: nếu không chỉ định baseline, tự lấy phiên bản gần nhất đã lưu của đúng module trên GitHub; nếu không chỉ định phiên bản đích, tự tăng số phiên bản lớn nhất đã lưu đúng 1 (`V49 → V50`). Không hỏi lại chỉ để chọn số mặc định. Lưu bản mới độc lập, giữ bản cũ và tách bản mới nhất đã lưu khỏi bản đã nghiệm thu; chi tiết STD-01/17. Chỉ lưu bản gốc hoặc sửa tài liệu không tự làm tăng version phần mềm.
 

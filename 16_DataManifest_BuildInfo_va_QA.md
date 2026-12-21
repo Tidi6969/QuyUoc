@@ -1,6 +1,6 @@
 # DCAD-STD-16 — Quy trình QA mã nguồn, Build, kiểm thử và nghiệm thu
 
-**Phiên bản:** 1.26  
+**Phiên bản:** 1.27  
 **Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc
 
@@ -72,8 +72,8 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
   - [ ] Root `log/` có Build_All và log từng target, văn bản thuần; không nhầm Build PASS với NETLOAD PASS.
   - [ ] NETLOAD/smoke test thực tế đúng host, ghi PASS/FAIL/NotVerified; kiểm tra Undo/ESC khi có draw/Form.
   - [ ] `DataManifest` liệt kê đúng **các tài nguyên từng module/chức năng thực sự sử dụng** và mức `Required`. Khi chạy module, chỉ kiểm tra các thư mục/tệp bắt buộc trong phạm vi đó. **Không FATAL** vì thiếu `DData`, `DProgram`, `DHelp` hoặc root `DCAD` nếu module/chức năng không sử dụng. Phân giải DIRECT, ưu tiên, dự phòng và xung đột theo STD-05.
-  - [ ] **Setup/QA cấp hệ thống và module** kiểm tài nguyên theo phạm vi chức năng triển khai; không ép đủ ba thư mục, cùng root, liền kề hoặc thứ tự/vị trí. Tên thư mục cuối của entry DIRECT phải khớp logic; `DData\abc` không thay DData, root không thay thư mục con. RelativePath ứng dụng phải khai báo rõ, không suy từ entry cha.
-  - [ ] Chạy **DIR01–DIR54** theo phạm vi SYS/MOD của STD-05 hiện hành: không lỗi vì thư mục không dùng; reject PARENT và entry con sai tên cuối; chấp nhận tên cha tự do/khác hoa-thường; kiểm relative path ứng dụng cố định. DIR33 phải xác nhận Setup/QA và module không ép đủ ba khi chỉ cần DData; DIR51–DIR54 kiểm loại bỏ thư mục cũ, phân quyền, giấy phép và migration.
+  - [ ] **Setup/QA cấp hệ thống** kiểm đủ ba thư mục DIRECT cùng cha, cùng tầng; module chỉ kiểm tài nguyên thực sự dùng; không ép entry liền kề hoặc thứ tự/vị trí. Tên thư mục cuối của entry DIRECT phải khớp logic; `DData\abc` không thay DData, root không thay thư mục con. RelativePath ứng dụng phải khai báo rõ, không suy từ entry cha.
+  - [ ] Chạy **DIR01–DIR54** theo phạm vi SYS/MOD của STD-05 hiện hành: module không lỗi vì tài nguyên không dùng; reject PARENT và entry con sai tên cuối; chấp nhận tên cha tự do/khác hoa-thường; kiểm relative path ứng dụng cố định. DIR12 kiểm từ chối khác cha; DIR33 xác nhận module không kiểm tài nguyên không dùng; DIR39–DIR42 kiểm DData ưu tiên, DProgram/DHelp theo thứ tự đăng ký và lưu về DData; DIR51–DIR54 kiểm loại bỏ thư mục cũ, phân quyền, giấy phép và migration.
   - [ ] Module dùng DData phải dùng resolver thống nhất theo STD-05. Lỗi ghi log hiển thị trong CAD; không đổi đích hoặc FATAL giả. Tài nguyên ngôn ngữ theo STD-05/07; fallback Lang_0 chỉ áp dụng key bản dịch thiếu. Log BUILD tuân theo STD-04.
   - [ ] 6 ngôn ngữ và font thể hiện không lỗi trên host mục tiêu nếu phần mềm có text/UI.
   - [ ] Khi dùng ngôn ngữ DCAD, kiểm nguồn và khóa theo STD-05, block ngôn ngữ và LANG01–LANG08 theo STD-07.
@@ -117,7 +117,7 @@ Dùng một hồ sơ chung cho STD-18 và STD-16, tham chiếu bằng chứng hi
 1. **`BUILD_RESULT`:** chỉ phản ánh build/package DLL (`PASS/FAIL/NotVerified`). Không sử dụng nó để kết luận màu sắc, ngôn ngữ hoặc nghiệp vụ đều PASS.
 2. **`STANDARD_RESULT`:** tổng hợp các yêu cầu bắt buộc áp dụng từ ma trận trên. Một mục `FAIL` hoặc `NotVerified` → **chưa đạt nghiệm thu đầy đủ**; các mục `N/A` phải có lý do. Yêu cầu khuyến nghị chưa đạt chỉ được giữ ngoại lệ khi có phê duyệt.
 3. **`RUNTIME_RESULT`:** kiểm thử NETLOAD và tương tác thực tế trên đúng phiên bản CAD; độc lập với compile và QA tĩnh.
-4. **`RELEASE_APPROVED`:** chỉ được ghi `YES` khi `SOURCE_QA_RESULT` đạt PASS (nếu áp dụng), các yêu cầu bắt buộc **của phạm vi bàn giao** đã PASS, build của các target bắt buộc PASS và runtime cần nghiệm thu đã PASS. Setup/QA cấu hình hệ thống cũng chỉ yêu cầu tài nguyên của các chức năng triển khai; không lấy điều kiện đủ ba thư mục hoặc entry root làm cổng chặn. Hợp đồng portable riêng phải được QA theo đúng module, không tự đổi vị trí settings. Nếu chỉ giao source chờ chạy trên CAD thực, phải ghi `NOT_VERIFIED`, không tự tuyên bố đã nghiệm thu.
+4. **`RELEASE_APPROVED`:** chỉ được ghi `YES` khi `SOURCE_QA_RESULT` đạt PASS (nếu áp dụng), các yêu cầu bắt buộc **của phạm vi bàn giao** đã PASS, build của các target bắt buộc PASS và runtime cần nghiệm thu đã PASS. Setup/QA cấu hình hệ thống yêu cầu đủ ba thư mục DIRECT cùng cha, cùng tầng và tài nguyên thuộc các chức năng triển khai; không yêu cầu entry root. Hợp đồng portable riêng phải được QA theo đúng module, không tự đổi vị trí settings. Nếu chỉ giao source chờ chạy trên CAD thực, phải ghi `NOT_VERIFIED`, không tự tuyên bố đã nghiệm thu.
 5. **Sai màu CMD:** nếu biên dịch/publish đã thành công thì `BUILD_RESULT` vẫn phản ánh đúng là PASS; riêng mục hiển thị màu `FAIL/NotVerified` làm **chưa đạt điều kiện phát hành**, không được bỏ qua chỉ vì DLL đã tạo thành công. Trường hợp cố ý `NO_COLOR` là ca kiểm tra tương thích và không phải lỗi màu.
 6. Kèm theo bản giao biên bản ngắn: `RequirementID | Applies | Result | Evidence | Host | Notes`; file này thuộc **Userdata/log package phần mềm khi phù hợp**, không chèn bản sao bộ tiêu chuẩn `.md` vào ZIP phần mềm. Không đặt file rác Test/Tests vào ZIP bàn giao.
 

@@ -1,13 +1,13 @@
 # DCAD-STD-07 — Đa ngôn ngữ và Unicode
 
-**Phiên bản:** 1.15  
+**Phiên bản:** 1.16  
 **Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc khi có giao diện hoặc text
 
 ## Nguồn và cách chọn ngôn ngữ
 
 - `Buildtime/lang.dat` là dữ liệu đa ngôn ngữ **nhúng vào DLL**; runtime không tìm `lang.dat` cạnh DLL hoặc ngoài đĩa.
-- Nguồn chọn ngôn ngữ `DData\share_data.db`, schema và cơ chế tìm file dùng chung theo [STD-05 mục 4.1](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md#41-tài-nguyên-dữ-liệu-chung-dcad). Không viết resolver riêng trong `Lang.cs`.
+- Nguồn chọn ngôn ngữ `share_data.db` ưu tiên DData; schema và tìm dự phòng theo [STD-05 mục 4.1](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md#41-tài-nguyên-dữ-liệu-chung-dcad). Không viết resolver riêng trong `Lang.cs`.
 - Đọc mã `Config.Language` từ DB đã phân giải; mã phải là số nguyên thập phân không âm, phù hợp block `Lang_X` nhúng. Ví dụ 1 chọn Lang_1; 0 chọn Lang_0; 6 chỉ hợp lệ nếu có Lang_6. Nếu thiếu/sai/tràn số hoặc không tồn tại block tương ứng, cảnh báo không chặn và chọn Lang_1 (tiếng Việt) đã nhúng theo STD-05 mục 4.2. Module không quản trị chỉ đọc; thay đổi ngôn ngữ được nạp khi bắt đầu lượt command tiếp theo.
 - Khi bắt đầu command, dùng `Lang.BeginCommand()` và `Lang.Reload()` trong các project triển khai hạ tầng `Lang` này.
 - UI gọi `Lang.T("KeyName")`; không viết các nhánh `if/switch` ngôn ngữ rải rác trong business logic, form và drawing.

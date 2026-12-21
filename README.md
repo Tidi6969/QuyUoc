@@ -1,8 +1,10 @@
-# QuyUoc — Bộ tiêu chuẩn DCAD V1.33 (trực tuyến)
+# QuyUoc — Bộ tiêu chuẩn DCAD V1.34 (trực tuyến)
+
+Cập nhật trực tuyến 21/12/2026 — [STD-05 V1.21](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): theo xác nhận của chủ dự án, DData, DProgram, DHelp bắt buộc cùng tầng/cùng thư mục cha (tên cha tùy ý); đọc dữ liệu ưu tiên DData, khi thiếu tìm DProgram/DHelp theo thứ tự đăng ký Support File Search Path; mọi dữ liệu được phép ghi đều lưu tại DData, giữ nguyên nguồn dự phòng. Dcad.lic chỉ đọc tại DData, không fallback. Đồng bộ duy nhất các nội dung liên quan; không đổi schema, thuật toán, cơ chế bảo mật, mã nguồn hay ZIP lịch sử. Các cập nhật trước đây là lịch sử, nếu khác áp dụng V1.21.
 
 Cập nhật trực tuyến 21/12/2026 — [STD-05 V1.20](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): hệ thống chỉ còn `DData`, `DProgram`, `DHelp`; loại bỏ DUser/DIcon khỏi runtime. DData chứa mọi dữ liệu DCAD bao gồm settings, share_data.db, Theme.db, icon rời, log, Dcad.lic; DProgram chứa mã thực thi, DHelp chứa tài liệu trợ giúp. Đồng bộ các quy ước liên quan và QA DIR51–DIR54; giữ nguyên bảo mật, schema và quy tắc DIRECT. Chỉ sửa tài liệu trực tuyến; ZIP lịch sử giữ nguyên; phần mềm, migration và Gate/Client chưa được triển khai/kiểm thử.
 
-Các mục cập nhật theo ngày bên dưới là lịch sử; nếu khác với STD-05 V1.20, áp dụng bản hiện hành.
+Các mục cập nhật theo ngày bên dưới là lịch sử; nếu khác với STD-05 V1.21, áp dụng bản hiện hành.
 
 Cập nhật trực tuyến 20/12/2026 — [STD-05 V1.19](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md): bổ sung DCAD-DATA-READ-001 / mục 4.2, đọc từng trường theo chức năng, fallback mặc định trong bộ nhớ cho dữ liệu tùy chọn sai/thiếu, cảnh báo không chặn, không ghi đè nguồn. Chỉ dừng chức năng thiếu dữ liệu bắt buộc không có thay thế an toàn. STD-06 V1.14, STD-07 V1.14, STD-15 V1.12 và STD-16 V1.25 đồng bộ hợp đồng và QA DIR45–DIR50; giữ nguyên DIRECT, đích ghi và bảo mật. Áp dụng cho các module khi triển khai; ZIP lịch sử V1.17 không đổi, không tự sửa các add-in khác.
 
@@ -43,7 +45,7 @@ Cập nhật trực tuyến 26/11/2026 — [STD-20 V1.2](20_Quy_uoc_ban_giao_key
 
 Tài liệu trực tuyến cập nhật 19/11/2026 (Reference và tên output không suffix CAD); ZIP phát hành gần nhất vẫn là bản lưu V1.17. Xem [mục lục và phụ lục 13A](00_MUC_LUC.md).
 
-- Support Path: tên thư mục cuối phải khớp DData/DProgram/DHelp; không bắt đủ ba, cùng root hoặc vị trí cuối danh sách. Module/Setup chỉ kiểm phụ thuộc thực tế; đường dẫn con ứng dụng khai báo riêng (STD-05/06).
+- Support Path: tên thư mục cuối phải khớp DData/DProgram/DHelp; ba thư mục cùng tầng, cùng cha; không ép vị trí hoặc thứ tự đăng ký. Setup kiểm cấu trúc đầy đủ, module chỉ kiểm phụ thuộc thực tế; đường dẫn con ứng dụng khai báo riêng (STD-05/06).
 - Phiên bản phần mềm: không chỉ định baseline thì lấy bản gần nhất đã lưu; không chỉ định version đích thì max đã lưu + 1. Giữ các ZIP/changelog cũ, thêm bản mới, đồng bộ README module và DCAD; tách mới nhất/đã nghiệm thu (STD-01/17).
 - [ZIP bộ quy ước V1.17](Releases/V1.17/QuyUoc-V1.17.zip). Tên file Markdown hiện có được giữ để bảo toàn URL; phiên bản hiệu lực nằm trong nội dung.
 - Lần cập nhật này chỉ sửa tài liệu, không sửa hoặc build lại phần mềm CAD. Bản tài liệu trước có thể xem trong lịch sử Git; các ZIP tài liệu đã lưu được giữ nguyên.

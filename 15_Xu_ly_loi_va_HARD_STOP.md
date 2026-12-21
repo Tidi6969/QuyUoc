@@ -1,6 +1,6 @@
 # DCAD-STD-15 — Xử lý lỗi và HARD STOP
 
-**Phiên bản:** 1.13  
+**Phiên bản:** 1.14  
 **Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc
 
@@ -10,9 +10,9 @@
 
 - Không báo giả thành công nếu build chưa chạy, NETLOAD chưa thử. Phân biệt `PASS`, `FAIL`, `NotVerified`; lỗi lặp nhiều phiên bản thì **HARD STOP việc vá biểu hiện**, đối chiếu baseline và kiến trúc.
 - Lỗi file/path phải nêu: Module, host, profile nếu có, thư mục logic, tên file, Support Path nguồn, vị trí resolve, lỗi cụ thể, hành động sửa gợi ý. Log kỹ thuật có context đủ, UI không lộ stack trace.
-- Khi **tài nguyên bắt buộc của chức năng/module** không đạt (thiếu DIRECT, không truy cập được thư mục/tệp, trùng DIRECT khác đích, dữ liệu sai), phát **cảnh báo yêu cầu thiết lập lại**, nêu thành phần/nguyên nhân/hướng dẫn `OPTIONS > Files > Support File Search Path` và dừng chức năng phụ thuộc. Không `FATAL` chỉ vì thiếu tài nguyên không sử dụng. Setup/QA cũng kiểm theo phạm vi chức năng triển khai, không kiểm vị trí cuối danh sách hoặc đòi thư mục không dùng.
+- Khi **tài nguyên bắt buộc của chức năng/module** không đạt (thiếu DIRECT, không truy cập được thư mục/tệp, trùng DIRECT khác đích, dữ liệu sai), phát **cảnh báo yêu cầu thiết lập lại**, nêu thành phần/nguyên nhân/hướng dẫn `OPTIONS > Files > Support File Search Path` và dừng chức năng phụ thuộc. Không `FATAL` chỉ vì thiếu tài nguyên không sử dụng. Setup/QA cấp hệ thống kiểm cấu trúc ba thư mục cùng cha, cùng tầng và tài nguyên bắt buộc theo phạm vi triển khai; không ép vị trí cuối danh sách.
 - Dữ liệu tùy chọn thiếu/sai/không truy cập được: áp dụng STD-05 mục 4.2; thông báo không chặn và dùng mặc định đã công bố theo từng khóa/trường. Không coi đây là HARD STOP, không bỏ qua lỗi nghiệp vụ bắt buộc, không tự ghi sửa nguồn hoặc báo lưu thành công giả.
-- Setup/QA và module chỉ yêu cầu DIRECT cho tài nguyên cần dùng theo DataManifest; ba tên logic, phạm vi, relative path và xử lý xung đột `DATA_FOLDER_AMBIGUOUS` theo STD-05. Không nhận root hoặc entry con thay DIRECT.
+- Setup/QA kiểm cấu trúc DIRECT ba thư mục cùng cha, cùng tầng; module chỉ kiểm tài nguyên cần dùng theo DataManifest; ba tên logic, phạm vi, relative path và xử lý xung đột `DATA_FOLDER_AMBIGUOUS` theo STD-05. Không nhận root hoặc entry con thay DIRECT.
 - Nếu DData bị lỗi, không bắt buộc có file log để thông báo: hiện cảnh báo trực tiếp trên Command Line/hộp thoại CAD; không ghi log sang TEMP, AppData hoặc thư mục dự phòng để chữa lỗi DData. Vị trí log/job riêng đã khai báo trong hợp đồng module được xử lý theo STD-05, không tự coi là fallback DData. Kiểm tra Support Path ở **đầu lượt lệnh**, không kiểm tra lại liên tục trong quá trình tương tác giao diện.
 - Nghiệp vụ đọc nhiều object: công bố rõ `fail-all` hay `skip-invalid`, số lượng thành công/bỏ qua/lỗi; không im lặng hoặc vẽ sai vì parse thiếu.
 - Tăng version phải kèm log thay đổi có danh mục source tác động, thay đổi data/schema, migration, ngôn ngữ, layer, XData, tương thích, build/QA, KnownIssues. Không dùng mô tả chung chung “fixed bugs”.

@@ -1,7 +1,7 @@
 # DCAD-STD-17 — Autoupdate: Tự động chuẩn hóa, build, đóng gói và cập nhật GitHub
 
 **Mã quy ước:** 17  
-**Phiên bản:** 1.3  
+**Phiên bản:** 1.4  
 **Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc khi người dùng yêu cầu tạo hoặc cập nhật phiên bản phần mềm trong kho GitHub.
 
@@ -35,7 +35,7 @@ Ví dụ yêu cầu hợp lệ không cần nêu số: **“Sửa lỗi này c�
 ## 3. Quy trình tự động khi nhận code mẫu
 
 1. **Nhận:** đọc ZIP/repository nguồn; kiểm tra định dạng, các file có thể trích xuất, phiên bản, cấu trúc dự án và DLL/SDK thực tế. Không chạy script không đáng tin cậy chỉ vì có trong ZIP.
-2. **Đối chiếu:** xác định baseline và version đích theo chỉ định hoặc mục 2.1; đọc phiên bản gần nhất và max đã lưu từ repo, ghi trạng thái nghiệm thu riêng; chốt danh sách thay đổi, repository, nhánh, CAD mục tiêu theo phạm vi đã giao và STD-01–16. Quy tắc thư mục cuối/DIRECT, phụ thuộc thực tế và relative path ứng dụng theo STD-05; không ép đủ ba thư mục hoặc nhận PARENT.
+2. **Đối chiếu:** xác định baseline và version đích theo chỉ định hoặc mục 2.1; đọc phiên bản gần nhất và max đã lưu từ repo, ghi trạng thái nghiệm thu riêng; chốt danh sách thay đổi, repository, nhánh, CAD mục tiêu theo phạm vi đã giao và STD-01–16. Quy tắc thư mục cuối/DIRECT, phụ thuộc thực tế và relative path ứng dụng theo STD-05; kiểm ba thư mục cùng cha, cùng tầng ở Setup/QA, phụ thuộc theo chức năng ở module; không nhận PARENT.
 3. **Chuẩn hóa:** tái cấu trúc source, project, reference, tài nguyên, script build và log theo STD-03/04/16 mà không xóa dữ liệu nguồn cần thiết, không trộn SDK giữa các CAD và không đưa target chưa duyệt vào gói.
 4. **Sửa theo yêu cầu:** chỉ thay đổi code trong phạm vi được người dùng cho phép; giữ nguyên logic còn lại.
 5. **Build:** thực hiện Release build riêng cho từng CAD mục tiêu bằng môi trường/SDK phù hợp; kiểm tra mã thoát, DLL mới thực sự được tạo và log. Kết quả **PASS, FAIL, NotVerified** phải ghi chính xác cho từng host; không lấy build host này suy ra host khác.

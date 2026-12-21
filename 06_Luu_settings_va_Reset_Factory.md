@@ -1,6 +1,6 @@
 # DCAD-STD-06 — Lưu settings và Reset Factory
 
-**Phiên bản:** 1.15  
+**Phiên bản:** 1.16  
 **Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Theo tính năng
 
@@ -8,7 +8,7 @@
 ## Lưu cấu hình DData an toàn
 
 1. Vị trí ưu tiên, tìm dự phòng dữ liệu và đích ghi settings theo [STD-05, mục 4](05_Support_File_Search_Path_va_doc_du_lieu_V1.11.md#4-nguồn-và-quy-trình-phân-giải-direct-only). Chỉ dùng resolver chung; không tự đặt quy tắc tìm/ghi khác.
-2. Đọc settings, ghi settings và log sử dụng kết quả phân giải theo STD-05 trong lượt lệnh. Nếu DData không cho phép ghi log, hiển thị lỗi trên giao diện/Command Line, không chuyển đích. Không kiểm tra lại Support Path mỗi lần nhấn Lưu trong form.
+2. Đọc settings theo STD-05 trong lượt lệnh; khi lưu settings hoặc log luôn ghi vào DData, kể cả nguồn đã đọc nằm tại DProgram hoặc DHelp. Giữ nguyên bản nguồn dự phòng. Nếu DData không cho phép ghi log, hiển thị lỗi trên giao diện/Command Line, không chuyển đích. Không kiểm tra lại Support Path mỗi lần nhấn Lưu trong form.
 3. Validate schema, encoding, số, phạm vi và khóa trước khi ghi.
 4. Ghi file tạm **cùng thư mục và cùng ổ đĩa**; flush, đóng file và kiểm tra lại khi dữ liệu quan trọng.
 5. Thay thế bằng phương thức an toàn có **backup**; nếu lỗi phải giữ bản cũ. Không xóa đích trước rồi chép file mới.
@@ -37,4 +37,4 @@
 
 ## Hợp đồng settings portable riêng của module
 
-Settings, Last Used, log và job thuộc DCAD phải lưu tại DData theo STD-05, kể cả settings của DNesting khi tích hợp CAD. Ba file `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` trước đây cạnh EXE phải chuyển theo kế hoạch migration được duyệt; không tự lấy DProgram làm đích ghi dự phòng. Ứng dụng portable độc lập không sử dụng dữ liệu DCAD được giữ dữ liệu nội bộ trong cây ứng dụng. Ghi an toàn, backup, phân quyền từng file và xử lý lỗi theo STD-05/06.
+Settings, Last Used, log và job thuộc DCAD phải lưu tại DData theo STD-05, kể cả settings của DNesting khi tích hợp CAD. Ba file `DNest_settings.json`, `DNest_cad-command.json`, `DNest_window.json` trước đây cạnh EXE phải chuyển theo kế hoạch migration được duyệt; không tự lấy DProgram hoặc DHelp làm đích ghi dự phòng. Ứng dụng portable độc lập không sử dụng dữ liệu DCAD được giữ dữ liệu nội bộ trong cây ứng dụng. Ghi an toàn, backup, phân quyền từng file và xử lý lỗi theo STD-05/06.

@@ -1,6 +1,6 @@
 # DCAD-STD-03 — Cấu trúc thư mục và đóng gói phần mềm
 
-**Phiên bản:** 1.19  
+**Phiên bản:** 1.20  
 **Cập nhật:** 21/12/2026  
 **Mức áp dụng:** Bắt buộc
 
@@ -29,7 +29,7 @@
 
 ## Cấu hình môi trường dữ liệu CAD
 
-**Setup/QA và module CAD** kiểm tài nguyên theo DataManifest và STD-05 hiện hành: chỉ ba tên logic `DData`, `DProgram`, `DHelp`; không ép đủ ba khi không dùng. DData chứa cả dữ liệu chỉ đọc và đọc/ghi, giấy phép, settings và icon rời; DProgram chứa mã thực thi/DLL/portable; DHelp chứa tài liệu trợ giúp. Không nhận root hay entry con thay DIRECT. Đây là đường dẫn runtime, khác cây `Runtime`, `icon`, `Buildtime` của source.
+**Setup/QA và module CAD** kiểm tài nguyên theo DataManifest và STD-05 hiện hành: cấu trúc chính thức gồm ba thư mục `DData`, `DProgram`, `DHelp` cùng tầng, cùng cha; Setup/QA kiểm cấu trúc, module chỉ kiểm tài nguyên thực sự sử dụng. Tìm dữ liệu và đích ghi theo STD-05. DData chứa cả dữ liệu chỉ đọc và đọc/ghi, giấy phép, settings và icon rời; DProgram chứa mã thực thi/DLL/portable; DHelp chứa tài liệu trợ giúp. Không nhận root hay entry con thay DIRECT. Đây là đường dẫn runtime, khác cây `Runtime`, `icon`, `Buildtime` của source.
 
 ## ZIP phần mềm đa phiên bản
 

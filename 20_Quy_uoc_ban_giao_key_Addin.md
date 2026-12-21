@@ -1,10 +1,10 @@
 # DCAD-STD-20 — Quy ước bàn giao Key và tích hợp bản quyền Add-in DCAD
 
 **Mã quy ước:** 20  
-**Phiên bản:** 1.26  
+**Phiên bản:** 1.27  
 **Ngày cập nhật:** 21/12/2026  
 
-**Cập nhật vị trí runtime 21/12/2026:** STD-05 V1.20 là nguồn chuẩn. License đặt tại `DData\Dcad.lic`; Gate/manifest tại DProgram. Metadata `Runtime.LicenseFolder=DData`, tham số path của Client tương ứng DData. Không dùng thư mục cũ làm fallback. Đây là hợp đồng đích, chưa xác nhận Gate/Client/Integration hoặc giấy phép đã được chuyển đổi/kiểm thử; các mốc nghiên cứu trước đây không phải nghiệm thu mới. Giữ nguyên điều kiện bảo mật, format, ABI và các cổng nghiệm thu trừ khi có thay đổi được duyệt riêng.
+**Cập nhật vị trí runtime 21/12/2026:** STD-05 V1.21 là nguồn chuẩn. License đặt tại `DData\Dcad.lic`; Gate/manifest tại DProgram. Metadata `Runtime.LicenseFolder=DData`, tham số path của Client tương ứng DData. Chỉ đọc License tại DData cùng cha với DProgram; không fallback sang bất kỳ thư mục nào khác. Đây là hợp đồng đích, chưa xác nhận Gate/Client/Integration hoặc giấy phép đã được chuyển đổi/kiểm thử; các mốc nghiên cứu trước đây không phải nghiệm thu mới. Giữ nguyên điều kiện bảo mật, format, ABI và các cổng nghiệm thu trừ khi có thay đổi được duyệt riêng.
 **Trạng thái:** Quy ước được phê duyệt ngày 25/11/2026; bắt buộc khi bàn giao bộ tích hợp bản quyền và tích hợp Add-in trong phạm vi hợp đồng đã xác nhận.  
 **Nguồn chuẩn:** TidiDcad-System V49 (Gate V6), DJoin V38 (tham chiếu tích hợp native), ToolCatalog.db.  
 **Phạm vi đã khảo sát:** Add-in native C++ x64, AutoCAD 2022; không mặc định áp dụng cho .NET, AutoCAD 2025 hoặc GstarCAD 2027 khi chưa có hợp đồng và nghiệm thu tương ứng.  
@@ -751,7 +751,7 @@ Lập bảng Feature ID → command/action được bảo vệ. Hằng chuỗi n
 <DData DIRECT>\Dcad.lic
 ```
 
-Baseline DJoin V38 là ví dụ lịch sử, không chứng minh tương thích chuẩn thư mục mới. Hợp đồng đích: lấy handle/path Add-in và xác nhận đúng DProgram DIRECT; phân giải DData DIRECT từ Support Path (ACADPREFIX hoặc adapter host) theo STD-05, yêu cầu tuyệt đối, tồn tại, đúng một đích vật lý, không fallback. Thiếu/xung đột/không hợp lệ → DENY. Gate + manifest và Client/Integration cùng TidiDcad phải được cập nhật, phát hành và QA đồng bộ trước khi dùng cấu trúc mới; không đổi khóa, Feature, chữ ký hoặc hạ kiểm tra để chữa lỗi path. License hợp lệ vẫn do hệ thống cấp cho máy và Feature tương ứng.
+Baseline DJoin V38 là ví dụ lịch sử, không chứng minh tương thích chuẩn thư mục mới. Hợp đồng đích: lấy handle/path Add-in và xác nhận đúng DProgram DIRECT; phân giải DData DIRECT từ Support Path (ACADPREFIX hoặc adapter host) theo STD-05, yêu cầu tuyệt đối, tồn tại, cùng thư mục cha với DProgram, đúng một đích vật lý, không fallback. Thiếu/xung đột/không hợp lệ → DENY. Gate + manifest và Client/Integration cùng TidiDcad phải được cập nhật, phát hành và QA đồng bộ trước khi dùng cấu trúc mới; không đổi khóa, Feature, chữ ký hoặc hạ kiểm tra để chữa lỗi path. License hợp lệ vẫn do hệ thống cấp cho máy và Feature tương ứng.
 
 ### INT-05. Cấu hình project (.vcxproj)
 
